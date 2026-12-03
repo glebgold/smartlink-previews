@@ -930,6 +930,7 @@ p:last-child {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--pos, 50% 50%);
   transition: scale 1.2s var(--ease);
 }
 
@@ -1191,9 +1192,16 @@ p:last-child {
   list-style: none;
 }
 
+/* Четыре партнёра: два в ряд, на широком экране все четыре */
 @media (min-width: 800px) {
   .partners {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .partners {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
