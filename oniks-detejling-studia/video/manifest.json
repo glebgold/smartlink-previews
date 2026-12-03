@@ -1,0 +1,46 @@
+{
+  "scenes": [
+    {
+      "forward": "c1.mp4",
+      "reverse": "c1r.mp4",
+      "duration": 6.383,
+      "reverse_duration": 3.2,
+      "bytes": 12593427
+    },
+    {
+      "forward": "c2.mp4",
+      "reverse": "c2r.mp4",
+      "duration": 6.4,
+      "reverse_duration": 3.2,
+      "bytes": 11833007
+    },
+    {
+      "forward": "c3.mp4",
+      "reverse": "c3r.mp4",
+      "duration": 5.633,
+      "reverse_duration": 2.817,
+      "bytes": 10508664
+    },
+    {
+      "forward": "c4.mp4",
+      "reverse": "c4r.mp4",
+      "duration": 5.567,
+      "reverse_duration": 2.783,
+      "bytes": 11041555
+    },
+    {
+      "forward": "c5.mp4",
+      "reverse": "c5r.mp4",
+      "duration": 5.533,
+      "reverse_duration": 2.767,
+      "bytes": 7007059
+    },
+    {
+      "forward": "c6.mp4",
+      "reverse": "c6r.mp4",
+      "duration": 3.4,
+      "reverse_duration": 1.7,
+      "bytes": 3234241
+    }
+  ]
+}

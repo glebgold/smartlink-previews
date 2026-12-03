@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ru" class="lock">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Оникс&nbsp;— детейлинг-студия в Москве</title>
+  <meta name="description" content="Детейлинг-студия «Оникс» в Москве: мойка, полировка, керамика, защитная плёнка. Бесплатная диагностика кузова.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050506'/%3E%3Cpath d='M16 5.5 25.1 10.75v10.5L16 26.5 6.9 21.25v-10.5Z' fill='none' stroke='%23EEF3F8' stroke-width='2.2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geologica:slnt,wght,CRSV,SHRP@-12..0,100..900,0..1,0..100&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=13">
+</head>
+<body>
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <svg class="loader-hex" viewBox="0 0 120 120" aria-hidden="true">
+      <path class="loader-track" d="M60 8 105 34v52L60 112 15 86V34Z"/>
+      <path class="loader-fill" id="loaderFill" d="M60 8 105 34v52L60 112 15 86V34Z" pathLength="100"/>
+    </svg>
+    <p class="loader-text">Включаем свет в боксе <span id="loaderPct">0%</span></p>
+  </div>
+
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Оникс, в начало">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5 26.8 9.75v12.5L16 28.5 5.2 22.25V9.75Z"/><path class="brand-mark-in" d="M16 10.2 21.1 13.1v5.8L16 21.8l-5.1-2.9v-5.8Z"/></svg>
+      <span class="brand-text"><span class="brand-name">Оникс</span><span class="brand-sub">детейлинг-студия</span></span>
+    </a>
+    <nav class="menu" aria-label="Разделы">
+      <a href="#services">Услуги</a>
+      <a href="#prices">Цены</a>
+      <a href="#works">Работы</a>
+      <a href="#about">О нас</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <a class="top-phone" href="tel:+74950000000">+7 (495) 000-00-00</a>
+    <a class="cta" href="#contacts">Записаться</a>
+  </header>
+
+  <!-- Видеочасть: листается сценами, один свайп&nbsp;— одна сцена -->
+  <section class="intro" id="top" aria-label="Как мы работаем">
+    <div class="film" id="film" aria-hidden="true">
+      <video muted playsinline preload="auto"></video>
+      <video muted playsinline preload="auto"></video>
+    </div>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="stage">
+      <div class="chapters" id="chapters"></div>
+      <nav class="hexbar" id="hexbar" aria-label="Этапы работы"></nav>
+    </div>
+  </section>
+
+  <main class="site">
+    <!-- Услуги: прайс-лист, справа меняется фото под выбранную услугу -->
+    <section class="sec" id="services" aria-labelledby="services-h">
+      <div class="sec-head">
+        <h2 class="sec-title" id="services-h">Услуги и цены</h2>
+        <p class="sec-lead">Цены&nbsp;— для седана бизнес-класса. Для кроссоверов и внедорожников +15–25%. Точную смету назовём после бесплатной диагностики.</p>
+      </div>
+      <div class="services">
+        <ul class="price-list">
+          <li class="price-row" tabindex="0" data-img="foam">
+            <h3 class="price-name">Детейлинг-мойка</h3>
+            <p class="price-desc">Трёхфазная мойка с пеной, чистка дисков и арок, сушка воздухом, кварцевый спрей на кузов.</p>
+            <p class="price-meta"><span>2 часа</span><b>от 4 500 ₽</b></p>
+          </li>
+          <li class="price-row" tabindex="0" data-img="interior">
+            <h3 class="price-name">Химчистка салона</h3>
+            <p class="price-desc">Кожа, ткань, потолок и багажник. Сушим салон и обрабатываем кожу кондиционером.</p>
+            <p class="price-meta"><span>1 день</span><b>от 12 000 ₽</b></p>
+          </li>
+          <li class="price-row" tabindex="0" data-img="polish">
+            <h3 class="price-name">Восстановительная полировка</h3>
+            <p class="price-desc">Убираем голограммы, паутинку и риски от автомоек. Замеряем лак до и после.</p>
+            <p class="price-meta"><span>1–2 дня</span><b>от 22 000 ₽</b></p>
+          </li>
+          <li class="price-row" tabindex="0" data-img="ceramic">
+            <h3 class="price-name">Керамика</h3>
+            <p class="price-desc">Два слоя твёрдого покрытия: глубокий цвет, вода скатывается, грязь липнет меньше. Держится до трёх лет.</p>
+            <p class="price-meta"><span>1–2 дня</span><b>от 28 000 ₽</b></p>
+          </li>
+          <li class="price-row" tabindex="0" data-img="film">
+            <h3 class="price-name">Защитная плёнка</h3>
+            <p class="price-desc">Полиуретан на капот, крылья, бампер и фары или на весь кузов. Глянцевая или матовая.</p>
+            <p class="price-meta"><span>2–5 дней</span><b>от 55 000 ₽</b></p>
+          </li>
+          <li class="price-row" tabindex="0" data-img="keys">
+            <h3 class="price-name">Антихром</h3>
+            <p class="price-desc">Чёрный глянец или мат вместо хрома: решётка радиатора, молдинги, шильдики.</p>
+            <p class="price-meta"><span>1 день</span><b>от 18 000 ₽</b></p>
+          </li>
+          <li class="price-row" tabindex="0" data-img="exit">
+            <h3 class="price-name">Подготовка к продаже</h3>
+            <p class="price-desc">Мойка, лёгкая полировка, химчистка и чистка моторного отсека. Машина выглядит на свой пробег, а не хуже.</p>
+            <p class="price-meta"><span>1 день</span><b>от 16 000 ₽</b></p>
+          </li>
+        </ul>
+        <div class="price-preview" aria-hidden="true">
+          <img class="on" src="img/p_foam.webp" alt="" loading="lazy" decoding="async">
+          <img alt="" decoding="async">
+        </div>
+      </div>
+    </section>
+
+    <!-- Готовые программы -->
+    <section class="sec" id="prices" aria-labelledby="prices-h">
+      <div class="sec-head">
+        <h2 class="sec-title" id="prices-h">Готовые программы</h2>
+        <p class="sec-lead">Если не хочется собирать работы по отдельности. Внутри программы всё дешевле, чем по прайсу.</p>
+      </div>
+      <div class="packs">
+        <article class="pack">
+          <h3 class="pack-name">Свежесть</h3>
+          <p class="pack-for">Раз в сезон, чтобы машина не теряла вид</p>
+          <p class="pack-price">9 900 ₽</p>
+          <ul class="ticks">
+            <li>Детейлинг-мойка</li>
+            <li>Чистка салона и багажника</li>
+            <li>Кварцевое покрытие на 3 месяца</li>
+          </ul>
+          <a class="btn btn-ghost" href="#contacts">Записаться</a>
+        </article>
+        <article class="pack pack-accent">
+          <h3 class="pack-name">Зеркало</h3>
+          <p class="pack-for">Для машины, которой 2–5 лет</p>
+          <p class="pack-price">49 000 ₽</p>
+          <ul class="ticks">
+            <li>Полировка в два этапа</li>
+            <li>Керамика в 2 слоя</li>
+            <li>Химчистка салона</li>
+            <li>Контрольная мойка через месяц</li>
+          </ul>
+          <a class="btn btn-amber" href="#contacts">Записаться</a>
+        </article>
+        <article class="pack">
+          <h3 class="pack-name">Броня</h3>
+          <p class="pack-for">Для новой машины из салона</p>
+          <p class="pack-price">от 180 000 ₽</p>
+          <ul class="ticks">
+            <li>Плёнка на капот, крылья, бампер и фары</li>
+            <li>Керамика на остальной кузов</li>
+            <li>Антихром</li>
+            <li>Гарантийный паспорт на 5 лет</li>
+          </ul>
+          <a class="btn btn-ghost" href="#contacts">Записаться</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Работы: один кейс по шагам и несколько машин -->
+    <section class="sec" id="works" aria-labelledby="works-h">
+      <div class="sec-head">
+        <h2 class="sec-title" id="works-h">Работы</h2>
+        <p class="sec-lead">Один кейс целиком и несколько машин из последних недель.</p>
+      </div>
+      <article class="case">
+        <figure class="case-hero">
+          <img src="img/exit.webp" alt="Чёрный BMW M5 после детейлинга у ворот студии ночью" loading="lazy" decoding="async">
+          <figcaption>
+            <h3>BMW M5 Competition: из грязи в зеркало за три дня</h3>
+            <p>Зима без мойки, сколы на капоте, голограммы от автомоек. Полный цикл: диагностика, мойка, полировка, плёнка, керамика.</p>
+          </figcaption>
+        </figure>
+        <ol class="case-steps">
+          <li><img src="img/inspection_s.webp" alt="" loading="lazy" decoding="async"><span>Диагностика</span></li>
+          <li><img src="img/foam_s.webp" alt="" loading="lazy" decoding="async"><span>Мойка</span></li>
+          <li><img src="img/polish_s.webp" alt="" loading="lazy" decoding="async"><span>Полировка</span></li>
+          <li><img src="img/film_s.webp" alt="" loading="lazy" decoding="async"><span>Плёнка</span></li>
+          <li><img src="img/keys_s.webp" alt="" loading="lazy" decoding="async"><span>Выдача</span></li>
+        </ol>
+        <dl class="case-stats">
+          <div><dt>40</dt><dd>точек замера лака</dd></div>
+          <div><dt>12 ч</dt><dd>полировки</dd></div>
+          <div><dt>3,2 м²</dt><dd>защитной плёнки</dd></div>
+          <div><dt>2 слоя</dt><dd>керамики</dd></div>
+        </dl>
+      </article>
+      <div class="works-grid">
+        <figure><img src="img/porsche_s.webp" alt="Белый Porsche 911 после керамики" loading="lazy" decoding="async"><figcaption><b>Porsche 911</b><span>Керамика в два слоя</span></figcaption></figure>
+        <figure><img src="img/gwagon_s.webp" alt="Mercedes-AMG G 63 во время оклейки плёнкой" loading="lazy" decoding="async"><figcaption><b>Mercedes-AMG G 63</b><span>Полная оклейка плёнкой</span></figcaption></figure>
+        <figure><img src="img/interior_s.webp" alt="Мастер чистит кожаное сиденье" loading="lazy" decoding="async"><figcaption><b>BMW M5</b><span>Химчистка кожи и потолка</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- О нас -->
+    <section class="sec" id="about" aria-labelledby="about-h">
+      <div class="about">
+        <div class="about-text">
+          <h2 class="sec-title" id="about-h">О нас</h2>
+          <p class="about-statement">В боксе&nbsp;— одна машина и один мастер. Пока работа не закончена, следующую не берём.</p>
+          <p>«Оникс» открылся в 2017 году недалеко от Беговой. Начинали вдвоём в арендованном гараже, сейчас нас девять человек и два светлых бокса с гексагональным светом, в котором видно каждый дефект.</p>
+          <p>Мы не работаем на потоке: на полировку закладываем столько часов, сколько нужно лаку, а не графику. Пока машина в работе, присылаем фото и видео в мессенджер, а приехать и посмотреть можно в любой момент&nbsp;— из лаунжа видно бокс через стекло.</p>
+        </div>
+        <figure class="about-img"><img src="img/lounge.webp" alt="Лаунж для клиентов со стеклянной стеной в бокс" loading="lazy" decoding="async"></figure>
+      </div>
+      <dl class="stats">
+        <div><dt>2017</dt><dd>год открытия</dd></div>
+        <div><dt>1 400+</dt><dd>машин прошло через бокс</dd></div>
+        <div><dt>9</dt><dd>мастеров в команде</dd></div>
+        <div><dt>3 года</dt><dd>гарантии на керамику</dd></div>
+      </dl>
+    </section>
+
+    <!-- Отзывы -->
+    <section class="sec" id="reviews" aria-labelledby="reviews-h">
+      <div class="sec-head">
+        <h2 class="sec-title" id="reviews-h">Отзывы</h2>
+        <p class="sec-lead">Что пишут клиенты после выдачи машины.</p>
+      </div>
+      <div class="reviews">
+        <figure class="review"><blockquote>Отдавал M5 после зимы&nbsp;— думал, сколы на капоте только перекрашивать. Отполировали и закрыли плёнкой, сколов не видно вообще. Отдельное спасибо за фотоотчёт по ходу работы.</blockquote><figcaption><b>Артём</b><span>BMW M5</span></figcaption></figure>
+        <figure class="review"><blockquote>Делала керамику на новый Macan. Через полгода машина моется одной водой, а ребята ещё и бесплатно провели контрольную мойку.</blockquote><figcaption><b>Ольга</b><span>Porsche Macan</span></figcaption></figure>
+        <figure class="review"><blockquote>Понравилось, что смету назвали сразу после диагностики, и в итоге не добавили ни рубля. Химчистку и полировку сделали за два дня.</blockquote><figcaption><b>Дмитрий</b><span>Mercedes-Benz E-класс</span></figcaption></figure>
+        <figure class="review"><blockquote>Оклеили G-класс матовой плёнкой целиком. Швов не нашёл даже на дверях, хотя специально искал.</blockquote><figcaption><b>Руслан</b><span>Mercedes-AMG G 63</span></figcaption></figure>
+        <figure class="review"><blockquote>Готовил машину к продаже. После «Оникса» продал на 180 тысяч дороже, чем мне предлагали за неделю до этого.</blockquote><figcaption><b>Игорь</b><span>Toyota Camry</span></figcaption></figure>
+        <figure class="review"><blockquote>Пока ждала, сидела в лаунже с кофе и смотрела через стекло, как полируют мою машину. Спокойно, без суеты, все объясняют по-человечески.</blockquote><figcaption><b>Мария</b><span>Range Rover Velar</span></figcaption></figure>
+      </div>
+    </section>
+
+    <!-- Вопросы -->
+    <section class="sec" id="faq" aria-labelledby="faq-h">
+      <div class="sec-head">
+        <h2 class="sec-title" id="faq-h">Частые вопросы</h2>
+      </div>
+      <div class="faq">
+        <details><summary>Сколько держится керамика?</summary><p>Два слоя твёрдой керамики держатся до трёх лет при правильной мойке. Раз в полгода приглашаем на бесплатную контрольную мойку и проверяем покрытие.</p></details>
+        <details><summary>Можно мыть машину после керамики на обычной мойке?</summary><p>Можно, но лучше без щёток. Первые две недели покрытие набирает твёрдость&nbsp;— в это время машину лучше не мыть совсем.</p></details>
+        <details><summary>Сколько времени занимает оклейка плёнкой?</summary><p>Зоны риска&nbsp;— два дня, весь кузов&nbsp;— четыре-пять. Плёнке нужно время, чтобы сесть, поэтому машину отдаём не раньше чем через сутки после работ.</p></details>
+        <details><summary>Какая гарантия?</summary><p>На плёнку&nbsp;— пять лет, на керамику&nbsp;— до трёх. Всё записываем в гарантийный паспорт с фото машины до и после.</p></details>
+        <details><summary>Можно оставить машину и уехать?</summary><p>Да. Машина стоит в закрытом боксе под видеонаблюдением, а ход работ мы присылаем фото и видео в мессенджер.</p></details>
+      </div>
+    </section>
+
+    <!-- Контакты и запись -->
+    <section class="sec" id="contacts" aria-labelledby="contacts-h">
+      <div class="contacts">
+        <div class="contacts-info">
+          <h2 class="sec-title" id="contacts-h">Запишитесь на бесплатную диагностику</h2>
+          <p class="sec-lead">30 минут: замерим лак, покажем дефекты под лампой и назовём цену. Без обязательств.</p>
+          <dl class="contact-list">
+            <div><dt>Адрес</dt><dd>Москва, 5 минут пешком от м. Беговая</dd></div>
+            <div><dt>Режим</dt><dd>Каждый день с 9:00 до 21:00</dd></div>
+            <div><dt>Телефон</dt><dd><a href="tel:+74950000000">+7 (495) 000-00-00</a></dd></div>
+            <div><dt>Мессенджеры</dt><dd><a href="#contacts">Telegram</a> и <a href="#contacts">WhatsApp</a></dd></div>
+          </dl>
+          <div class="map" aria-hidden="true">
+            <span class="map-metro">м. Беговая</span>
+            <span class="map-pin"><svg viewBox="0 0 32 32"><path d="M16 3.5 26.8 9.75v12.5L16 28.5 5.2 22.25V9.75Z"/></svg>Оникс</span>
+          </div>
+        </div>
+        <div class="form-panel">
+          <form class="booking" id="booking" novalidate>
+            <fieldset class="chips">
+              <legend>Что интересует</legend>
+              <label><input type="checkbox" name="service" value="Мойка"><span>Мойка</span></label>
+              <label><input type="checkbox" name="service" value="Химчистка"><span>Химчистка</span></label>
+              <label><input type="checkbox" name="service" value="Полировка"><span>Полировка</span></label>
+              <label><input type="checkbox" name="service" value="Керамика"><span>Керамика</span></label>
+              <label><input type="checkbox" name="service" value="Плёнка"><span>Плёнка</span></label>
+              <label><input type="checkbox" name="service" value="Не знаю"><span>Пока не знаю</span></label>
+            </fieldset>
+            <div class="fields">
+              <label class="field"><span>Имя</span><input name="name" autocomplete="given-name" placeholder="Как к вам обращаться"></label>
+              <label class="field"><span>Автомобиль</span><input name="car" autocomplete="off" placeholder="Например, BMW M5"></label>
+              <label class="field field-wide"><span>Телефон</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7"></label>
+            </div>
+            <p class="form-error" id="formError" role="alert"></p>
+            <button class="submit" type="submit">Записаться на диагностику</button>
+            <p class="form-note">Перезвоним в течение 15 минут и подберём время.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-row">
+      <a class="brand" href="#top" aria-label="Оникс, в начало">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5 26.8 9.75v12.5L16 28.5 5.2 22.25V9.75Z"/><path class="brand-mark-in" d="M16 10.2 21.1 13.1v5.8L16 21.8l-5.1-2.9v-5.8Z"/></svg>
+        <span class="brand-text"><span class="brand-name">Оникс</span><span class="brand-sub">детейлинг-студия</span></span>
+      </a>
+      <nav class="foot-menu" aria-label="Разделы в подвале">
+        <a href="#services">Услуги</a>
+        <a href="#prices">Цены</a>
+        <a href="#works">Работы</a>
+        <a href="#about">О нас</a>
+        <a href="#reviews">Отзывы</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+    </div>
+    <p class="foot-note">© 2026 «Оникс», Москва. Концепт сайта: студия, цены и отзывы вымышлены.</p>
+  </footer>
+
+  <script type="module" src="app.js?v=13"></script>
+</body>
+</html>
