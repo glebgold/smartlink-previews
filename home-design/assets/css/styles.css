@@ -1,7 +1,7 @@
 /* Home Design — макет сайта.
    Структура и настроение — по референсу, который выбрала Людмила (AurelHouse):
-   большое фото с короткой подписью, зелёная карточка заявки, ряд фото-направлений,
-   спокойные карточки с тонкими иконками. Цвета — из её подборки: льняной фон,
+   большое фото с короткой подписью, ряд фото-направлений, спокойные карточки с тонкими
+   иконками. Первый экран 9 декабря собран по просьбе студии в один экран, как на umm5.ru. Цвета — из её подборки: льняной фон,
    тёплый камень, шалфейный зелёный и тёмная олива. Шрифты: Cormorant Garamond
    для заголовков, Onest для текста. */
 
@@ -120,10 +120,10 @@ p:last-child {
 .nav-sheet :focus-visible,
 .lightbox :focus-visible,
 .tabbar :focus-visible,
-.hero__media :focus-visible,
+.hero :focus-visible,
+.site-header--hero:not(.is-past) :focus-visible,
 .page-hero--image :focus-visible,
-.dir:focus-visible,
-.qcard :focus-visible {
+.dir:focus-visible {
   outline-color: #fff;
 }
 
@@ -285,9 +285,10 @@ p:last-child {
 
 .wordmark {
   color: var(--ink);
-  font: 600 1.625rem/1 var(--font-display);
+  font: 600 1.75rem/1 var(--font-display);
   text-decoration: none;
   white-space: nowrap;
+  transition: color 0.35s;
 }
 
 .main-nav {
@@ -296,21 +297,22 @@ p:last-child {
 
 .main-nav ul {
   display: flex;
-  gap: clamp(16px, 1.7vw, 28px);
+  gap: clamp(14px, 1.5vw, 28px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Разделы меню крупные: 9 декабря студия написала, что мелкие разделы не бросаются в глаза */
 .main-nav a {
   padding-block: 8px;
   color: var(--ink);
-  font-size: 0.9375rem;
+  font-size: clamp(1rem, 0.55rem + 0.6vw, 1.0625rem);
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
-  transition: background-size 0.25s var(--ease);
+  transition: background-size 0.25s var(--ease), color 0.35s;
 }
 
 .main-nav a:hover,
@@ -320,10 +322,11 @@ p:last-child {
 
 .header-phone {
   color: var(--ink);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+  transition: color 0.35s;
 }
 
 .burger {
@@ -338,6 +341,7 @@ p:last-child {
   background: transparent;
   color: var(--ink);
   cursor: pointer;
+  transition: color 0.35s;
 }
 
 .burger__lines,
@@ -357,6 +361,28 @@ p:last-child {
   content: "";
   position: absolute;
   top: 8px;
+}
+
+/* Главная: пока виден первый экран, шапка оливковая, как поле рядом с фото, разделы светлые.
+   Ниже первого экрана шапка обычная (main.js ставит is-past). Фон сменяется прозрачностью слоя. */
+.site-header--hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1px;
+  z-index: -1;
+  background: var(--olive);
+  transition: opacity 0.35s;
+}
+
+.site-header--hero.is-past::before {
+  opacity: 0;
+}
+
+.site-header--hero:not(.is-past) .wordmark,
+.site-header--hero:not(.is-past) .main-nav a,
+.site-header--hero:not(.is-past) .header-phone,
+.site-header--hero:not(.is-past) .burger {
+  color: #fff;
 }
 
 @media (max-width: 1180px) {
@@ -438,18 +464,28 @@ p:last-child {
   text-decoration: none;
 }
 
-/* Первый экран: одно большое фото, короткая подпись, направления внизу */
+/* Первый экран. 9 декабря студия попросила, чтобы на компьютере он открывался целиком, одним экраном,
+   как на сайте-образце umm5.ru: большое фото, заголовок, подпись, текст о студии и маленькая заявка.
+   Высота — окно без шапки (76px и линия под ней). Размеры текста зависят и от ширины, и от высоты окна, поэтому всё
+   помещается и на ноутбуке с окном 1366×650. На телефоне фото сверху, тексты и заявка под ним. */
 
 .hero {
-  --overlap: 240px;
-  --hero-h: clamp(540px, 86svh, 900px);
+  --hero-h: max(500px, calc(100vh - var(--header-h) - 1px));
+  background: var(--olive);
+  color: var(--on-dark);
+}
+
+@supports (height: 100svh) {
+  .hero {
+    --hero-h: max(500px, calc(100svh - var(--header-h) - 1px));
+  }
 }
 
 .hero__media {
   position: relative;
-  height: var(--hero-h);
+  height: clamp(300px, calc(100vw / var(--ar, 1.5)), 72svh);
   overflow: hidden;
-  background: var(--olive);
+  background: var(--olive-deep);
   color: #fff;
   isolation: isolate;
 }
@@ -473,64 +509,24 @@ p:last-child {
   object-position: var(--pos, 50% 50%);
 }
 
-/* Затемнение слева, сверху и снизу, чтобы белый текст читался на любом фото, даже на пёстром саде */
-.hero__media::after {
+/* Названия направлений на фото — когда фото несколько: они же переключают фото */
+.hero--slides .hero__media::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    linear-gradient(90deg, rgba(var(--scrim), 0.45) 0%, rgba(var(--scrim), 0) 62%),
-    linear-gradient(
-      180deg,
-      rgba(var(--scrim), 0.55) 0%,
-      rgba(var(--scrim), 0.22) 34%,
-      rgba(var(--scrim), 0) 52%,
-      rgba(var(--scrim), 0.12) 70%,
-      rgba(var(--scrim), 0.65) 100%
-    );
+  background: linear-gradient(180deg, rgba(var(--scrim), 0) 55%, rgba(var(--scrim), 0.6) 100%);
   pointer-events: none;
-}
-
-.hero__top h1,
-.page-hero--image h1 {
-  text-shadow: 0 2px 32px rgba(var(--scrim), 0.35);
-}
-
-.hero__tag,
-.hero__dir,
-.page-hero--image .breadcrumbs {
-  text-shadow: 0 1px 14px rgba(var(--scrim), 0.6);
-}
-
-.hero__top {
-  position: absolute;
-  top: clamp(32px, 7svh, 80px);
-  right: 0;
-  left: 0;
-}
-
-.hero__top h1 {
-  max-width: 12.5em;
-  color: #fff;
-  font-size: clamp(2.3rem, 1.1rem + 4.6vw, 5.6rem);
-}
-
-.hero__tag {
-  margin: 20px 0 0;
-  color: rgba(255, 255, 255, 0.9);
-  font: 500 0.75rem/1.5 var(--font-text);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 
 .hero__dirs {
   position: absolute;
   right: 0;
-  bottom: clamp(18px, 4svh, 40px);
+  bottom: clamp(12px, 3svh, 32px);
   left: 0;
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 4px 28px;
 }
 
@@ -542,6 +538,7 @@ p:last-child {
   letter-spacing: 0.16em;
   text-decoration: none;
   text-transform: uppercase;
+  text-shadow: 0 1px 14px rgba(var(--scrim), 0.6);
   transition: color 0.3s;
 }
 
@@ -573,152 +570,268 @@ p:last-child {
   transform: scaleX(1);
 }
 
-.hero__below {
-  display: grid;
-  gap: 40px;
-  padding-top: clamp(32px, 5vw, 56px);
-}
-
-.hero__lead {
-  max-width: 28ch;
-  margin: 0;
-  color: var(--ink);
-  font: 500 clamp(1.55rem, 1.25rem + 1vw, 2.15rem)/1.22 var(--font-display);
-}
-
-.hero__facts {
-  display: grid;
-  gap: 16px 24px;
-  margin: 36px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hero__facts li {
-  display: grid;
-  gap: 4px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line-strong);
-}
-
-.hero__facts strong {
-  color: var(--ink);
-  font: 600 1.6rem/1.1 var(--font-display);
-}
-
-.hero__facts span {
-  color: var(--muted);
-  font-size: 0.9375rem;
-  line-height: 1.4;
-}
-
-.hero__about {
-  display: inline-block;
-  margin-top: 28px;
-  color: var(--ink);
-  font-weight: 500;
-}
-
-@media (min-width: 600px) {
-  .hero__facts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* На телефоне фото вытянуто по высоте. Высота задана от ширины без aspect-ratio:
-   вместе с min-height он растягивал блок шире экрана. Заголовок уходит вниз, чтобы
-   не закрывать человека на фото, а названия направлений прячутся — плитки идут сразу ниже. */
 @media (max-width: 759px) {
-  .hero__media {
-    height: clamp(480px, 128vw, 680px);
-  }
-
-  .hero__top {
-    top: auto;
-    bottom: 24px;
-  }
-
   .hero__dirs {
     display: none;
   }
-
-  .hero__media::after {
-    background: linear-gradient(180deg, rgba(var(--scrim), 0.15) 0%, rgba(var(--scrim), 0) 34%, rgba(var(--scrim), 0.35) 58%, rgba(var(--scrim), 0.78) 100%);
-  }
 }
 
-/* На компьютере карточка заявки заходит на фото, как в референсе */
-@media (min-width: 1000px) {
-  .hero__below {
-    grid-template-columns: minmax(0, 1fr) minmax(380px, 420px);
-    gap: clamp(48px, 6vw, 96px);
-    align-items: start;
-  }
-
-  .qcard {
-    margin-top: calc(-1 * var(--overlap) - clamp(32px, 5vw, 56px));
-  }
-
-  .hero__dirs {
-    padding-right: calc(var(--gutter) + 420px + 48px);
-  }
+/* Тексты и заявка — столбиком по центру */
+.hero__panel {
+  padding: clamp(36px, 7vw, 56px) var(--gutter) clamp(44px, 8vw, 64px);
 }
 
-/* Вертикальное фото на компьютере. Во всю ширину его пришлось бы сильно увеличить, и у человека
-   на фото срезались бы голова и ноги. Поэтому фото стоит слева во всю высоту и видно целиком,
-   а заголовок — справа на оливковом поле. Ширина фото — по его пропорциям (--ar из сборки),
-   но не больше половины экрана. Карточка заявки заходит на оливковое поле, а не на фото.
-   Названия направлений здесь не повторяем: они есть в шапке. */
-@media (min-width: 1000px) {
-  .hero--split .hero__media {
-    --photo: min(calc(var(--hero-h) * var(--ar, 0.75)), 50%);
-  }
-
-  .hero--split .hero__slide {
-    right: auto;
-    width: var(--photo);
-  }
-
-  .hero--split .hero__media::after,
-  .hero--split .hero__dirs {
-    display: none;
-  }
-
-  .hero--split .hero__top {
-    left: var(--photo);
-    width: auto;
-    padding-left: clamp(40px, 5vw, 88px);
-  }
-
-  .hero--split .hero__top h1 {
-    font-size: clamp(2.3rem, 0.6rem + 4vw, 5.2rem);
-    text-shadow: none;
-  }
-
-  .hero--split .hero__tag {
-    text-shadow: none;
-  }
+.hero__stack {
+  display: grid;
+  justify-items: center;
+  max-width: 50rem;
+  margin-inline: auto;
+  text-align: center;
 }
 
-/* Карточка заявки */
+.hero h1 {
+  color: #fff;
+  font-size: clamp(2.4rem, 1.4rem + 3.4vw, 3.6rem);
+  line-height: 1.04;
+}
 
+/* Подпись: каждая строка из админки — с новой строки */
+.hero__tag {
+  margin: clamp(12px, 2svh, 20px) 0 0;
+  color: var(--on-dark);
+  font-size: clamp(0.9375rem, 0.88rem + 0.25vw, 1.0625rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.hero__tag span {
+  display: block;
+}
+
+/* Текст о студии — курсивом Cormorant, как просила студия */
+.hero__lead {
+  max-width: 27em;
+  margin: clamp(16px, 3svh, 28px) 0 0;
+  color: #fff;
+  font: italic 500 clamp(1.3rem, 1.05rem + 0.8vw, 1.7rem)/1.32 var(--font-display);
+  text-wrap: balance;
+}
+
+/* Маленькая заявка: имя, телефон и кнопка */
 .qcard {
-  position: relative;
-  z-index: 3;
-  padding: clamp(24px, 3vw, 36px);
+  width: min(100%, 31rem);
+  margin-top: clamp(20px, 4svh, 40px);
+  padding: clamp(18px, 2.8svh, 26px) clamp(18px, 2.2vw, 28px);
   background: var(--sage);
   color: #fff;
 }
 
 .qcard h2 {
   color: #fff;
-  font-size: clamp(1.9rem, 1.6rem + 1vw, 2.4rem);
+  font-size: clamp(1.75rem, 1.4rem + 0.9vw, 2.2rem);
+  line-height: 1.08;
 }
 
 .qcard__lead {
-  margin: 10px 0 22px;
+  margin: 6px 0 14px;
   font-size: 0.9375rem;
-  line-height: 1.5;
+  line-height: 1.45;
+}
+
+.qform {
+  display: block;
+  text-align: left;
+}
+
+.qform__row {
+  display: grid;
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .qform__row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+}
+
+.qform .field input {
+  min-height: 46px;
+  padding: 10px 14px;
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.qform .field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.qform .field input:user-invalid {
+  border-color: #f3d1a7;
+}
+
+.qform .btn {
+  min-height: 46px;
+  padding-inline: 22px;
+}
+
+.qform .consent {
+  gap: 8px;
+  margin-top: 12px;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.qform .consent input {
+  width: 16px;
+  height: 16px;
+  margin-top: 0;
+}
+
+.qform .form__status {
+  color: #fff;
+  font-size: 0.875rem;
+}
+
+.qform .form__status:not(:empty) {
+  margin-top: 10px;
+}
+
+/* Компьютер: первый экран ровно в окно. Вертикальное фото стоит слева во всю высоту и видно целиком
+   (на всю ширину его пришлось бы сильно увеличить, и у человека на фото срезались бы голова и ноги),
+   ширина — по пропорциям фото (--ar из сборки), но не больше половины экрана. Справа оливковое поле.
+   Горизонтальное фото — во весь экран, тексты и заявка поверх него по центру. */
+@media (min-width: 1000px) {
+  .hero {
+    position: relative;
+    display: grid;
+    min-height: var(--hero-h);
+  }
+
+  .hero__media {
+    height: auto;
+  }
+
+  .hero__panel {
+    display: grid;
+    align-content: center;
+    padding: clamp(16px, 3svh, 48px) clamp(24px, 3.5vw, 80px);
+  }
+
+  .hero h1 {
+    font-size: min(clamp(2.4rem, 0.5rem + 3.3vw, 4.6rem), 9svh);
+  }
+
+  .hero__tag {
+    font-size: min(clamp(1rem, 0.7rem + 0.5vw, 1.25rem), 2.5svh);
+  }
+
+  .hero__lead {
+    font-size: min(clamp(1.25rem, 0.85rem + 0.85vw, 1.8rem), 3.7svh);
+  }
+
+  .qcard h2 {
+    font-size: min(clamp(1.75rem, 1.25rem + 0.8vw, 2.3rem), 5svh);
+  }
+
+  .hero--split {
+    --photo: min(calc(var(--hero-h) * var(--ar, 0.75)), 50%);
+    grid-template-columns: var(--photo) minmax(0, 1fr);
+  }
+
+  .hero:not(.hero--split) .hero__media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero:not(.hero--split) .hero__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 46% 62% at 50% 50%, rgba(var(--scrim), 0.5), rgba(var(--scrim), 0.18) 75%, rgba(var(--scrim), 0.08)),
+      linear-gradient(180deg, rgba(var(--scrim), 0.25) 0%, rgba(var(--scrim), 0) 26%, rgba(var(--scrim), 0) 70%, rgba(var(--scrim), 0.6) 100%);
+    pointer-events: none;
+  }
+
+  .hero:not(.hero--split) .hero__panel {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .hero:not(.hero--split) .hero__stack {
+    pointer-events: auto;
+  }
+
+  .hero:not(.hero--split) h1,
+  .hero:not(.hero--split) .hero__tag,
+  .hero:not(.hero--split) .hero__lead {
+    text-shadow: 0 1px 20px rgba(var(--scrim), 0.55);
+  }
+
+  .hero--slides .hero__panel {
+    padding-bottom: calc(clamp(12px, 3svh, 32px) + 64px);
+  }
+}
+
+/* Три факта и ссылка «О студии» — сразу под первым экраном */
+.intro {
+  padding-top: clamp(32px, 4.5vw, 56px);
+}
+
+.intro__inner {
+  display: grid;
+  gap: 24px;
+  align-items: end;
+}
+
+@media (min-width: 900px) {
+  .intro__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 56px;
+  }
+}
+
+.intro__facts {
+  display: grid;
+  gap: 16px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 600px) {
+  .intro__facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.intro__facts li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.intro__facts strong {
+  color: var(--ink);
+  font: 600 1.6rem/1.1 var(--font-display);
+}
+
+.intro__facts span {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.intro__about {
+  justify-self: start;
+  color: var(--ink);
+  font-weight: 500;
 }
 
 /* Формы */
@@ -756,34 +869,6 @@ p:last-child {
 
 .field textarea {
   resize: vertical;
-}
-
-.form--card {
-  gap: 14px;
-}
-
-.form--card .field label {
-  color: #fff;
-  font-size: 0.8125rem;
-}
-
-.form--card .field input,
-.form--card .field select,
-.form--card .field textarea {
-  background-color: var(--paper);
-  color: var(--ink);
-}
-
-.form--card .field select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5l5-5' stroke='%232b2d26' stroke-width='1.5'/%3E%3C/svg%3E");
-}
-
-.form--card .field input:user-invalid {
-  border-color: #f3d1a7;
-}
-
-.form--card .btn {
-  width: 100%;
 }
 
 .form--dark .field label {
@@ -842,13 +927,8 @@ p:last-child {
   accent-color: var(--olive);
 }
 
-.form--card .consent,
 .form--dark .consent {
   color: var(--on-dark);
-}
-
-.form--card .consent {
-  color: #fff;
 }
 
 .form__submit {
@@ -861,10 +941,6 @@ p:last-child {
 .form__status {
   margin: 0;
   font-size: 0.9375rem;
-}
-
-.form--card .form__status {
-  color: #fff;
 }
 
 .form--dark .form__status {
@@ -950,16 +1026,31 @@ p:last-child {
   display: grid;
   gap: 10px;
   max-width: 30em;
-  padding: clamp(24px, 3vw, 40px);
+  padding: clamp(24px, 3vw, 40px) clamp(20px, 2.1vw, 30px);
 }
 
 .dir__title {
   font: 500 clamp(2rem, 1.6rem + 1.2vw, 2.7rem)/1.05 var(--font-display);
 }
 
+/* Описание выровнено по ширине с переносами: 9 декабря студия попросила, чтобы строки были ровными.
+   Строка около 40 знаков: поля плитки по бокам узкие, а на большом экране строка не длиннее 25em —
+   так пробелы между словами не растягиваются, а последняя строка не остаётся из одного слова.
+   На планшете плитки узкие, строка короче 37 знаков, и по ширине пробелы были бы дырами — там текст по левому краю. */
 .dir__text {
+  max-width: 25em;
   font-size: 0.9375rem;
-  line-height: 1.5;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+@media (min-width: 1200px) {
+  .dir__text {
+    text-align: justify;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    text-wrap: wrap;
+  }
 }
 
 /* На телефоне в плитке только название: описание закрывало главное на фото */
@@ -2317,20 +2408,26 @@ p:last-child {
     animation: ken-burns 9s linear both;
   }
 
-  .hero__top h1 .wi {
+  .hero h1 .wi {
     animation: word-rise 1s var(--ease) both;
     animation-delay: calc(0.15s + var(--i) * 70ms);
   }
 
   .hero__tag,
+  .hero__lead,
+  .qcard,
   .hero__dirs {
     animation: hero-rise 0.9s var(--ease) both;
-    animation-delay: 0.7s;
+    animation-delay: 0.5s;
   }
 
-  .qcard {
-    animation: hero-rise 1s var(--ease) both;
-    animation-delay: 0.45s;
+  .hero__lead {
+    animation-delay: 0.65s;
+  }
+
+  .qcard,
+  .hero__dirs {
+    animation-delay: 0.8s;
   }
 
   .js .hero__dir.is-active .hero__dir-bar::after {
