@@ -31,14 +31,6 @@ addEventListener(
 );
 header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
 
-// Главная: шапка оливковая, пока под ней первый экран, а дальше обычная
-const heroSection = document.querySelector('.hero');
-if (header.classList.contains('site-header--hero') && heroSection && 'IntersectionObserver' in window) {
-  new IntersectionObserver(([e]) => header.classList.toggle('is-past', !e.isIntersecting), {
-    rootMargin: `-${header.offsetHeight}px 0px 0px 0px`,
-  }).observe(heroSection);
-}
-
 // Меню на телефоне
 const burger = document.querySelector('.burger');
 const sheet = document.getElementById('nav-sheet');
