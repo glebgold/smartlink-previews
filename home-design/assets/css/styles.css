@@ -1754,6 +1754,11 @@ p:last-child {
   font-size: 0.9375rem;
 }
 
+/* Под таблицей тарифов — ссылка на те же цены в другой валюте (₽ или BYN) */
+.price-alt {
+  margin-top: 20px;
+}
+
 @media (min-width: 700px) {
   .price-table {
     font-size: 1rem;
