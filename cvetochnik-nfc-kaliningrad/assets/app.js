@@ -1,9 +1,9 @@
-/* Цветочник: логика страницы. Без заказов и оплаты: букет собирают, показывают флористу, платят на кассе. */
+/* Цветочник: логика страницы. Без заказов и оплаты: букет собирают или выбирают готовый, показывают флористу, платят на кассе. */
 (function () {
   'use strict';
-  var S = window.SHOP, F = window.Flowers, B = window.Bouquet;
+  var S = window.SHOP, CATALOG = window.CATALOG || { items: [] }, PB = window.PhotoBouquet;
   var NB = ' ';
-  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  var DPR = Math.min(3, window.devicePixelRatio || 1), DPR_MINI = Math.min(2, DPR);
   var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -11,50 +11,62 @@
   function money(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, NB) + NB + '₽'; }
   function plural(n, f) { var a = Math.abs(n) % 100, b = a % 10; if (a > 10 && a < 20) return f[2]; if (b > 1 && b < 5) return f[1]; if (b === 1) return f[0]; return f[2]; }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function radio(btn, on) { btn.setAttribute('role', 'radio'); btn.setAttribute('aria-checked', on ? 'true' : 'false'); }
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  var FLOWERS_WORD = ['цветок', 'цветка', 'цветов'];
+
+  /* демо: пометка видна сразу из разметки, для настоящей метки её убираем */
+  var DEMO = !!S.demo;
+  if (!DEMO) {
+    document.body.classList.remove('has-demo');
+    ['demoNote', 'footDemo', 'floristDemo'].forEach(function (id) { var e = document.getElementById(id); if (e) e.hidden = true; });
+    var fr = document.getElementById('footReal'); if (fr) fr.hidden = false;
+  }
+  /* внутри окна Claude и других встраиваний «Поделиться» и скачивание не работают */
+  var FRAMED = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
 
   var byId = {}, CAT = {};
-  S.flowers.forEach(function (f) {
+  S.flowers.forEach(function (f, i) {
     f.inStock = true;
+    f.idx = i;
     byId[f.id] = f;
-    CAT[f.id] = { type: f.type, pal: f.pal, cm: f.cm, accent: !!f.accent };
+    CAT[f.id] = { cm: f.cm };
   });
+  var wrapById = {};
+  S.wraps.forEach(function (w) { wrapById[w.id] = w; });
 
   /* ---------- состояние ---------- */
-  var KEY = 'cvetochnik.bouquet.v1';
-  var state = { counts: {}, wrap: 'film', ribbon: 'blush', len: 50, card: { occasion: null, text: '' } };
+  var KEY = 'cvetochnik.bouquet.v2';
+  var state = { counts: {}, wrap: 'white', len: 50, card: { occasion: null, text: '' } };
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (saved && Date.now() - saved.t < 6 * 3600 * 1000) {
       state.counts = saved.counts || {};
-      state.wrap = saved.wrap || state.wrap;
-      state.ribbon = saved.ribbon || state.ribbon;
+      state.wrap = wrapById[saved.wrap] ? saved.wrap : state.wrap;
       state.len = saved.len === 60 ? 60 : 50;
       state.card = saved.card || state.card;
       Object.keys(state.counts).forEach(function (id) { if (!byId[id] || !(state.counts[id] > 0)) delete state.counts[id]; });
     }
   } catch (e) { /* хранилище недоступно */ }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), counts: state.counts, wrap: state.wrap, ribbon: state.ribbon, len: state.len, card: state.card })); } catch (e) { /* нет места */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), counts: state.counts, wrap: state.wrap, len: state.len, card: state.card })); } catch (e) { /* нет места */ }
   }
 
-  function unitPrice(f) { if (f.price == null) return null; return f.price60 && state.len === 60 ? f.price60 : f.price; }
+  function unitPrice(f) { return f.price60 && state.len === 60 ? f.price60 : f.price; }
   function summary(counts) {
-    var sum = 0, stems = 0, sprigs = 0, unknown = [], heads = 0, top = null;
+    var sum = 0, stems = 0, top = null;
     Object.keys(counts).forEach(function (id) {
       var n = counts[id], f = byId[id];
       if (!n || !f) return;
-      heads += n;
-      if (f.accent) sprigs += n; else { stems += n; if (!top || n > counts[top]) top = id; }
-      var p = unitPrice(f);
-      if (p == null) unknown.push(f); else sum += p * n;
+      stems += n;
+      if (!top || n > counts[top]) top = id;
+      sum += unitPrice(f) * n;
     });
-    return { sum: sum, stems: stems, sprigs: sprigs, unknown: unknown, heads: heads, top: top };
+    return { sum: sum, stems: stems, top: top };
   }
   function hasRoses(counts) { return Object.keys(counts).some(function (id) { return counts[id] > 0 && byId[id].price60; }); }
-
-  /* состав словами: «3 вишнёвые хризантемы, 2 гортензии» */
   function compText(counts) {
-    return Object.keys(counts).filter(function (id) { return counts[id] > 0; }).map(function (id) {
+    return Object.keys(counts).filter(function (id) { return counts[id] > 0 && byId[id]; }).map(function (id) {
       return counts[id] + NB + plural(counts[id], byId[id].forms);
     }).join(', ');
   }
@@ -106,91 +118,136 @@
   /* ---------- заставка ---------- */
   var loader = $('#loader'), bar = $('#loaderBar'), t0 = performance.now();
   function progress(p) { if (bar) bar.style.width = Math.round(p * 100) + '%'; }
-  function warmSprites(done) {
-    var jobs = S.flowers.map(function (f) { return f; }), i = 0;
-    (function step() {
-      var tEnd = performance.now() + 12;
-      while (i < jobs.length && performance.now() < tEnd) {
-        var f = jobs[i++];
-        F.sprite(f.type, f.pal, 0, 100);
-      }
-      progress(0.2 + 0.75 * i / jobs.length);
-      if (i < jobs.length) setTimeout(step, 0); else done();
-    })();
-  }
   function hideLoader() {
-    var wait = Math.max(0, (reduceMotion ? 300 : 1400) - (performance.now() - t0));
+    var wait = Math.max(0, (reduceMotion ? 250 : 1300) - (performance.now() - t0));
     setTimeout(function () {
       progress(1);
       loader.classList.add('is-done');
-      setTimeout(function () { loader.remove(); }, 600);
+      setTimeout(function () { loader.remove(); }, 500);
     }, wait);
   }
 
+  /* ---------- вкладки ---------- */
+  var TABS = { build: 'buket', ready: 'gotovye', shop: 'magazin' }, curTab = 'build';
+  function setTab(name, keepScroll) {
+    if (!TABS[name]) name = 'build';
+    if (name !== curTab) $('#toast').hidden = true;
+    curTab = name;
+    each(document.querySelectorAll('.tabs__btn'), function (b) {
+      var on = b.dataset.tab === name;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    ['build', 'ready', 'shop'].forEach(function (t) { $('#panel-' + t).hidden = t !== name; });
+    $('#bar').hidden = name !== 'build';
+    try { history.replaceState(history.state, '', '#' + TABS[name]); } catch (e) { /* file:// */ }
+    if (!keepScroll) window.scrollTo(0, 0);
+    if (name === 'build') resize();
+  }
+  each(document.querySelectorAll('.tabs__btn'), function (b) {
+    b.addEventListener('click', function () { setTab(b.dataset.tab); });
+    b.addEventListener('keydown', function (e) {
+      var order = ['build', 'ready', 'shop'], i = order.indexOf(curTab);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        var n = order[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3];
+        setTab(n);
+        $('#tab-' + n).focus();
+      }
+    });
+  });
+  function tabFromHash() {
+    var h = (location.hash || '').slice(1);
+    for (var k in TABS) if (TABS[k] === h) return k;
+    return 'build';
+  }
+
+  /* ---------- шторки и экраны поверх страницы (кнопка «назад» их закрывает) ---------- */
+  var overlays = [];
+  function pushOverlay(id, onClose, opener) {
+    overlays.push({ id: id, close: onClose, opener: opener || document.activeElement });
+    try { history.pushState({ ov: id, n: overlays.length }, ''); } catch (e) { /* без истории */ }
+    document.body.classList.add('is-locked');
+  }
+  function closeTop() {
+    var top = overlays.pop();
+    if (!top) return;
+    top.close();
+    if (!overlays.length) document.body.classList.remove('is-locked');
+    if (top.opener && top.opener.focus && document.contains(top.opener)) top.opener.focus({ preventScroll: true });
+  }
+  var pendingAfterClose = null;
+  function popOverlay(then) {
+    if (typeof then !== 'function') then = null;
+    if (!overlays.length) { if (then) then(); return; }
+    if (history.state && history.state.ov) { pendingAfterClose = then; history.back(); }
+    else { closeTop(); if (then) then(); }
+  }
+  window.addEventListener('popstate', function () {
+    if (overlays.length) closeTop();
+    if (pendingAfterClose) { var f = pendingAfterClose; pendingAfterClose = null; f(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') popOverlay(); });
+
+  function openSheet(id, opener) {
+    var sh = document.getElementById(id);
+    sh.hidden = false;
+    pushOverlay(id, function () { sh.hidden = true; }, opener);
+    var body = $('.sheet__body', sh);
+    if (body) body.scrollTop = 0;
+    var c = $('.sheet__close', sh);
+    if (c) c.focus({ preventScroll: true });
+  }
+  each(document.querySelectorAll('.sheet'), function (sh) {
+    sh.addEventListener('click', function (e) { if (e.target === sh) popOverlay(); });
+    each(sh.querySelectorAll('[data-close]'), function (b) { b.addEventListener('click', function () { popOverlay(); }); });
+  });
+
   /* ---------- сцена ---------- */
-  var scene = new B.Scene(CAT);
+  var scene = new PB.Scene(CAT);
+  scene.wrap = state.wrap;
   var cv = $('#stage'), ctx = cv.getContext('2d'), stageWrap = $('#stageWrap');
-  var W = 0, H = 0, kCur = 0, raf = 0;
+  var W = 0, H = 0, raf = 0;
   function resize() {
     var r = cv.getBoundingClientRect();
+    if (!r.width) return;
     W = Math.round(r.width * DPR); H = Math.round(r.height * DPR);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    kCur = 0;
     redraw();
   }
   function redraw() { if (!raf) raf = requestAnimationFrame(frame); }
   function frame(now) {
     raf = 0;
     if (!W) return;
-    scene.draw(ctx, { w: W, h: H, dpr: DPR, k: kCur || undefined, padB: 54 * DPR, ruler: true, now: reduceMotion ? 1e12 : now, labelBg: '#fcf4f5' });
-    var target = scene.kFit || kCur;
-    if (!kCur) kCur = target;
-    var moving = Math.abs(target - kCur) / target > 0.004;
-    if (moving) kCur += (target - kCur) * (reduceMotion ? 1 : 0.16);
-    if (scene.busy(now) || moving) redraw();
+    var res = scene.draw(ctx, { w: W, h: H, now: reduceMotion ? 0 : now, static: reduceMotion, top: 10 * DPR, fill: 0.9 });
+    if (res && res.busy) redraw();
   }
+  PB.onLoad(function () { redraw(); redrawMinis(); });
 
   function syncScene(full) {
     scene.wrap = state.wrap;
-    scene.ribbon = state.ribbon;
-    scene.stemLen = hasRoses(state.counts) && state.len === 60 ? 19 : 14;
     scene.set(state.counts, full);
     redraw();
   }
 
   /* ---------- лента цветов ---------- */
   var rail = $('#rail'), cards = {};
-  function thumb(f) {
-    var box = el('div', 'fl__img'), c = document.createElement('canvas');
-    var size = Math.round(112 * DPR);
-    c.width = c.height = size;
-    box.appendChild(c);
-    var spr = F.sprite(f.type, f.pal, 0, size * 0.4);
-    var x = c.getContext('2d'), sc = size * 0.4 / spr.R;
-    x.imageSmoothingQuality = 'high';
-    x.drawImage(spr, size / 2 - spr.width * sc / 2, size / 2 - spr.height * sc / 2 + size * 0.02, spr.width * sc, spr.height * sc);
-    return box;
-  }
+  function thumbPos(f) { return (f.idx / (S.flowers.length - 1) * 100) + '% 0'; }
   function buildRail() {
     rail.textContent = '';
-    var group = null;
     S.flowers.forEach(function (f) {
-      if (f.group !== group) {
-        group = f.group;
-        var g = el('div', 'rail__group', group);
-        g.setAttribute('aria-hidden', 'true');
-        rail.appendChild(g);
-      }
       var card = el('div', 'fl');
       card.setAttribute('role', 'listitem');
-      var pick = el('button', 'fl__pick');
-      pick.type = 'button';
-      pick.appendChild(thumb(f));
+      var pick = el('button', 'fl__pick'); pick.type = 'button';
+      var img = el('span', 'fl__img');
+      img.style.backgroundPosition = thumbPos(f);
+      pick.appendChild(img);
       pick.appendChild(el('span', 'fl__name', f.name));
       var price = el('span', 'fl__price');
       pick.appendChild(price);
       card.appendChild(pick);
       if (f.tag) card.appendChild(el('span', 'fl__tag', f.tag));
+      var badge = el('span', 'fl__badge'); badge.setAttribute('aria-hidden', 'true');
+      card.appendChild(badge);
       var step = el('div', 'fl__step');
       var minus = el('button', 'fl__btn', '−'); minus.type = 'button';
       var num = el('span', 'fl__num', '0');
@@ -205,28 +262,25 @@
       pick.addEventListener('click', function () { change(f.id, 1); });
       plus.addEventListener('click', function () { change(f.id, 1); });
       minus.addEventListener('click', function () { change(f.id, -1); });
-      cards[f.id] = { card: card, num: num, minus: minus, plus: plus, price: price, pick: pick, step: step, out: out };
+      cards[f.id] = { card: card, num: num, minus: minus, plus: plus, price: price, pick: pick, step: step, out: out, badge: badge };
       rail.appendChild(card);
     });
     $('#stockNote').textContent = S.stock && S.stock.updated ? 'на ' + S.stock.updated : '';
   }
   function renderRail() {
     S.flowers.forEach(function (f) {
-      var c = cards[f.id], n = state.counts[f.id] || 0, p = unitPrice(f);
+      var c = cards[f.id], n = state.counts[f.id] || 0;
       c.num.textContent = n;
+      c.badge.textContent = n;
+      c.badge.hidden = n === 0;
       c.minus.disabled = n === 0;
       c.card.classList.toggle('is-on', n > 0);
       c.card.classList.toggle('is-out', !f.inStock);
       c.plus.disabled = !f.inStock;
       c.pick.disabled = !f.inStock;
-      c.out.hidden = f.inStock;
+      c.out.hidden = f.inStock || n > 0;
       c.step.hidden = !f.inStock && n === 0;
-      c.price.innerHTML = '';
-      if (p == null) c.price.appendChild(el('small', null, 'цену назовёт флорист'));
-      else {
-        c.price.appendChild(document.createTextNode(money(p) + ' '));
-        c.price.appendChild(el('small', null, f.price60 ? state.len + NB + 'см' : 'за ветку'));
-      }
+      c.price.textContent = money(unitPrice(f)) + (f.price60 ? ', ' + state.len + NB + 'см' : '');
     });
   }
 
@@ -240,7 +294,6 @@
   }
 
   /* ---------- опции ---------- */
-  function radio(btn, on) { btn.setAttribute('role', 'radio'); btn.setAttribute('aria-checked', on ? 'true' : 'false'); }
   function buildOptions() {
     var seg = $('#lengthSeg');
     [50, 60].forEach(function (L) {
@@ -249,27 +302,18 @@
       b.addEventListener('click', function () { state.len = L; update(); });
       seg.appendChild(b);
     });
-    var wc = $('#wrapChips');
+    var ws = $('#wrapSeg');
     S.wraps.forEach(function (w) {
-      var b = el('button', 'chip'); b.type = 'button';
-      var sw = el('span', 'chip__sw');
-      var pal = B.WRAPS[w.id];
-      sw.style.background = pal ? pal.base : 'repeating-linear-gradient(45deg,#fff 0 3px,#e5d3d6 3px 4px)';
-      b.appendChild(sw);
+      var b = el('button'); b.type = 'button';
+      b.appendChild(el('span', 'sw sw--' + w.id));
       b.appendChild(document.createTextNode(w.name));
       b.dataset.wrap = w.id;
+      b.setAttribute('aria-label', 'Упаковка: ' + w.full);
       b.addEventListener('click', function () { state.wrap = w.id; update(); });
-      wc.appendChild(b);
+      ws.appendChild(b);
     });
-    var rd = $('#ribbonDots');
-    S.ribbons.forEach(function (r) {
-      var b = el('button', 'dot'); b.type = 'button';
-      b.style.background = 'linear-gradient(135deg,' + F.tone(r.color, 0.35) + ',' + r.color + ' 55%,' + F.tone(r.color, -0.2) + ')';
-      b.setAttribute('aria-label', 'Лента: ' + r.name.toLowerCase());
-      b.dataset.ribbon = r.id;
-      b.addEventListener('click', function () { state.ribbon = r.id; update(); });
-      rd.appendChild(b);
-    });
+    $('#openCard').addEventListener('click', function () { renderCard(); openSheet('sheetCard', this); });
+    $('#openBudget').addEventListener('click', function () { openSheet('sheetBudget', this); if (!budgetValue) setBudget(S.budget.presets[1]); });
     /* открытка */
     var oc = $('#occasionChips');
     S.wishes.forEach(function (w) {
@@ -284,12 +328,11 @@
   }
   function renderOptions() {
     $('#optLength').hidden = !hasRoses(state.counts);
-    Array.prototype.forEach.call($('#lengthSeg').children, function (b) { radio(b, +b.dataset.len === state.len); });
-    Array.prototype.forEach.call($('#wrapChips').children, function (b) { radio(b, b.dataset.wrap === state.wrap); });
-    Array.prototype.forEach.call($('#ribbonDots').children, function (b) { radio(b, b.dataset.ribbon === state.ribbon); });
+    each($('#lengthSeg').children, function (b) { radio(b, +b.dataset.len === state.len); });
+    each($('#wrapSeg').children, function (b) { radio(b, b.dataset.wrap === state.wrap); });
   }
   function renderCard() {
-    Array.prototype.forEach.call($('#occasionChips').children, function (b) { radio(b, b.dataset.occ === state.card.occasion); });
+    each($('#occasionChips').children, function (b) { radio(b, b.dataset.occ === state.card.occasion); });
     var list = $('#wishList');
     list.textContent = '';
     var occ = S.wishes.filter(function (w) { return w.occasion === state.card.occasion; })[0];
@@ -306,46 +349,38 @@
     var t = (state.card.text || '').trim();
     $('#cardValue').textContent = t ? '«' + t + '»' : 'Добавить текст';
     $('#cardClear').hidden = !t;
-    Array.prototype.forEach.call($('#wishList').children, function (b) { radio(b, b.textContent === t); });
+    each($('#wishList').children, function (b) { radio(b, b.textContent === t); });
   }
 
-  /* ---------- сводка, подсказки, панель ---------- */
-  function wrapName(id) { var w = S.wraps.filter(function (x) { return x.id === id; })[0]; return w ? w.name : ''; }
-  function ribbonName(id) { var r = S.ribbons.filter(function (x) { return x.id === id; })[0]; return r ? r.name : ''; }
-
+  /* ---------- сводка, подсказка, панель ---------- */
   function renderMeta() {
-    var s = summary(state.counts), meta = $('#stageMeta');
-    stageWrap.classList.toggle('has-flowers', s.heads > 0);
-    $('#stageEmpty').hidden = s.heads > 0;
-    $('#stageTools').hidden = s.heads === 0;
-    meta.textContent = '';
-    if (s.heads) {
-      var m = scene.metrics();
-      var b1 = el('b', null, s.stems + NB + plural(s.stems, ['цветок', 'цветка', 'цветов']));
-      meta.appendChild(b1);
-      if (s.sprigs) meta.appendChild(document.createTextNode(' и ' + s.sprigs + NB + plural(s.sprigs, ['веточка', 'веточки', 'веточек']) + ' зелени'));
-      meta.appendChild(document.createTextNode(', диаметр около '));
-      meta.appendChild(el('b', null, m.diameter + NB + 'см'));
-    }
-    /* нечётное число */
+    var s = summary(state.counts);
+    stageWrap.classList.toggle('has-flowers', s.stems > 0);
+    $('#stageEmpty').hidden = s.stems > 0;
+    $('#stageTools').hidden = s.stems === 0;
+    var dia = $('#stageDia');
+    dia.hidden = s.stems === 0;
+    if (s.stems) dia.textContent = '⌀' + NB + scene.metrics().diameter + NB + 'см';
+
     var odd = $('#oddHint');
     if (s.stems >= 2 && s.stems <= 20 && s.stems % 2 === 0 && s.top) {
       var f = byId[s.top];
-      $('#oddText').textContent = 'Сейчас ' + s.stems + NB + plural(s.stems, ['цветок', 'цветка', 'цветов']) + '. Для подарка принято нечётное число, чётное приносят на памятные даты.';
-      $('#oddAdd').textContent = 'Добавить ' + f.acc;
+      $('#oddText').textContent = s.stems + NB + plural(s.stems, FLOWERS_WORD) + '. Для подарка принято нечётное число.';
       $('#oddAdd').disabled = !f.inStock;
+      $('#oddAdd').setAttribute('aria-label', 'Добавить ' + f.acc);
+      $('#oddRemove').setAttribute('aria-label', 'Убрать ' + f.acc);
       odd.hidden = false;
     } else odd.hidden = true;
 
-    /* нижняя панель */
-    $('#barCount').textContent = s.heads ? s.stems + NB + plural(s.stems, ['цветок', 'цветка', 'цветов']) + (state.wrap !== 'none' ? ', ' + wrapName(state.wrap).toLowerCase() : ', без упаковки') : 'Букет пока пустой';
+    var w = wrapById[state.wrap];
+    $('#barCount').textContent = s.stems ? s.stems + NB + plural(s.stems, FLOWERS_WORD) + ', ' + w.full : 'Букет пока пустой';
     var tot = $('#barTotal');
     tot.textContent = '';
-    if (s.heads) {
+    if (s.stems) {
       tot.appendChild(document.createTextNode(money(s.sum)));
-      if (s.unknown.length || state.wrap !== 'none') tot.appendChild(el('small', null, ' + ' + (s.unknown.length ? 'акценты' : 'упаковка')));
+      if (state.wrap !== 'none') tot.appendChild(el('small', null, ' + упаковка'));
     }
-    $('#btnFlorist').disabled = !s.heads;
+    $('#btnFlorist').disabled = !s.stems;
   }
 
   function update(full) {
@@ -353,7 +388,6 @@
     renderRail();
     renderOptions();
     renderMeta();
-    renderCare($('#careBox'), $('#careLead'));
     save();
   }
 
@@ -367,45 +401,47 @@
     toast('Букет очищен', 'Вернуть', function () { state.counts = JSON.parse(keep); update(true); });
   });
 
+  function loadParts(parts, wrap, label) {
+    state.counts = {};
+    Object.keys(parts).forEach(function (id) { if (byId[id]) state.counts[id] = parts[id]; });
+    if (wrap && wrapById[wrap]) state.wrap = wrap;
+    setTab('build');
+    update(true);
+    if (label) toast(label);
+  }
+
   /* ---------- уход ---------- */
-  function careKinds(counts) {
+  function careKinds(ids) {
     var seen = {}, list = [];
-    Object.keys(counts).forEach(function (id) {
-      if (!(counts[id] > 0)) return;
-      var key = byId[id].care, c = S.care[key];
-      if (c && !seen[key]) { seen[key] = 1; list.push(c); }
+    ids.forEach(function (id) {
+      var f = byId[id]; if (!f) return;
+      var c = S.care[f.care];
+      if (c && !seen[f.care]) { seen[f.care] = 1; list.push(c); }
     });
     return list;
   }
-  function renderCare(box, lead) {
+  function renderCare(box, ids) {
     box.textContent = '';
-    var kinds = careKinds(state.counts);
-    if (!kinds.length) {
-      if (lead) lead.textContent = 'Добавьте цветы, и здесь появятся советы именно для вашего букета.';
-      var ul0 = el('ul', 'tips');
-      S.care.common.forEach(function (t) { ul0.appendChild(el('li', null, t)); });
-      box.appendChild(ul0);
-      return;
+    var kinds = careKinds(ids);
+    if (kinds.length) {
+      var minD = Math.min.apply(0, kinds.map(function (k) { return k.days[0]; }));
+      var maxD = Math.min.apply(0, kinds.map(function (k) { return k.days[1]; }));
+      box.appendChild(el('p', null, 'При обычном уходе букет простоит ' + minD + '–' + maxD + NB + plural(maxD, ['день', 'дня', 'дней']) + '.'));
+      var life = el('div', 'life');
+      kinds.forEach(function (k) {
+        var row = el('div', 'life__row');
+        row.appendChild(el('span', null, k.name));
+        var b = el('span', 'life__bar'), fill = el('i');
+        fill.style.left = '0';
+        fill.style.width = (k.days[1] / 21 * 100) + '%';
+        fill.style.background = 'linear-gradient(90deg, #56704b ' + (k.days[0] / k.days[1] * 100) + '%, #a9bc98 100%)';
+        b.appendChild(fill);
+        row.appendChild(b);
+        row.appendChild(el('span', 'life__days', k.days[0] + '–' + k.days[1] + NB + 'дн.'));
+        life.appendChild(row);
+      });
+      box.appendChild(life);
     }
-    var minD = Math.min.apply(0, kinds.map(function (k) { return k.days[0]; }));
-    var maxD = Math.min.apply(0, kinds.map(function (k) { return k.days[1]; }));
-    if (lead) lead.textContent = 'При обычном уходе букет простоит ' + minD + '–' + maxD + ' ' + plural(maxD, ['день', 'дня', 'дней']) + '. Полоска показывает, сколько держится каждый цветок.';
-    var life = el('div', 'life');
-    var MAXD = 21;
-    kinds.forEach(function (k) {
-      var row = el('div', 'life__row');
-      row.appendChild(el('span', null, k.name));
-      var barEl = el('span', 'life__bar');
-      var fill = el('i');
-      fill.style.left = '0';
-      fill.style.width = (k.days[1] / MAXD * 100) + '%';
-      fill.style.background = 'linear-gradient(90deg, #56704b ' + (k.days[0] / k.days[1] * 100) + '%, #a9bc98 100%)';
-      barEl.appendChild(fill);
-      row.appendChild(barEl);
-      row.appendChild(el('span', 'life__days', k.days[0] + '–' + k.days[1] + NB + 'дн.'));
-      life.appendChild(row);
-    });
-    box.appendChild(life);
     var ul = el('ul', 'tips');
     kinds.forEach(function (k) { k.tips.forEach(function (t) { ul.appendChild(el('li', null, t)); }); });
     S.care.common.forEach(function (t) { ul.appendChild(el('li', null, t)); });
@@ -413,44 +449,49 @@
   }
 
   /* ---------- экран для флориста ---------- */
-  var florist = $('#florist'), fCanvas = $('#floristCanvas'), wakeLock = null, fScene = null;
-  function renderFloristStage() {
+  var florist = $('#florist'), fCanvas = $('#floristCanvas'), wakeLock = null;
+  function showFlorist(opener) {
+    florist.hidden = false;
+    florist.scrollTop = 0;
+    $('#floristCare').open = false;
+    pushOverlay('florist', function () {
+      florist.hidden = true;
+      if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
+    }, opener);
+    try { if (!FRAMED && navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }).catch(function () {}); } catch (e) { /* экран может погаснуть, это не страшно */ }
+    $('#floristBack').focus({ preventScroll: true });
+  }
+  function specRow(a, b, small, c) {
+    var tr = el('tr');
+    tr.appendChild(el('td', null, a));
+    var td = el('td', null, b);
+    if (small) td.appendChild(el('small', null, small));
+    tr.appendChild(td);
+    tr.appendChild(el('td', null, c));
+    return tr;
+  }
+  var floristScene = null;
+  function drawFloristStage() {
+    if (!floristScene || florist.hidden || $('#floristStage').hidden) return;
     var r = fCanvas.getBoundingClientRect();
-    var w = Math.round(r.width * DPR), h = Math.round(r.height * DPR);
-    fCanvas.width = w; fCanvas.height = h;
-    fScene = new B.Scene(CAT);
-    fScene.seed = scene.seed;
-    fScene.wrap = state.wrap; fScene.ribbon = state.ribbon; fScene.stemLen = scene.stemLen;
-    fScene.heads = scene.heads.map(function (hd) { return Object.assign({}, hd, { fx: null, fy: null, born: 0, t0: 0 }); });
-    fScene.draw(fCanvas.getContext('2d'), { w: w, h: h, dpr: DPR, ruler: true, static: true, labelBg: '#fcf4f5' });
+    fCanvas.width = Math.round(r.width * DPR); fCanvas.height = Math.round(r.height * DPR);
+    floristScene.draw(fCanvas.getContext('2d'), { w: fCanvas.width, h: fCanvas.height, static: true, top: 14 * DPR, fill: 0.9 });
   }
   function openFlorist() {
     var s = summary(state.counts);
-    if (!s.heads) return;
-    florist.hidden = false;
-    document.body.style.overflow = 'hidden';
-    renderFloristStage();
+    if (!s.stems) return;
+    $('#floristTitle').textContent = 'Соберите, пожалуйста, такой букет';
+    $('#floristStage').hidden = false;
+    $('#floristPhoto').hidden = true;
     var spec = $('#spec');
     spec.textContent = '';
     Object.keys(state.counts).forEach(function (id) {
       var n = state.counts[id], f = byId[id];
-      if (!n) return;
-      var tr = el('tr');
-      tr.appendChild(el('td', null, n + NB + 'шт'));
-      var name = el('td', null, cap(n === 1 ? f.forms[0] : f.forms[1]));
-      if (f.price60) name.appendChild(el('small', null, 'длина ' + state.len + NB + 'см'));
-      tr.appendChild(name);
-      var p = unitPrice(f);
-      tr.appendChild(el('td', null, p == null ? 'по прайсу' : money(p * n)));
-      spec.appendChild(tr);
+      if (!n || !f) return;
+      spec.appendChild(specRow(n + NB + 'шт', cap(n === 1 ? f.forms[0] : f.forms[1]), f.price60 ? 'длина ' + state.len + NB + 'см' : '', money(unitPrice(f) * n)));
     });
-    var tr2 = el('tr');
-    tr2.appendChild(el('td', null, ''));
-    var wr = el('td', null, state.wrap === 'none' ? 'Без упаковки' : 'Упаковка: ' + wrapName(state.wrap).toLowerCase());
-    wr.appendChild(el('small', null, 'Лента: ' + ribbonName(state.ribbon).toLowerCase()));
-    tr2.appendChild(wr);
-    tr2.appendChild(el('td', null, state.wrap === 'none' ? '' : 'по прайсу'));
-    spec.appendChild(tr2);
+    var w = wrapById[state.wrap];
+    spec.appendChild(specRow('', state.wrap === 'none' ? 'Без упаковки' : 'Упаковка: ' + w.full, '', state.wrap === 'none' ? '' : 'по прайсу'));
     var t = (state.card.text || '').trim(), cardEl = $('#floristCard');
     cardEl.hidden = !t;
     cardEl.textContent = '';
@@ -459,34 +500,37 @@
     total.textContent = '';
     total.appendChild(el('span', null, 'Цветы'));
     total.appendChild(el('span', null, money(s.sum)));
-    var notes = [];
-    if (s.unknown.length) notes.push(cap(s.unknown.map(function (f) { return f.name.toLowerCase(); }).join(', ')) + ': цену назовёт флорист.');
-    if (state.wrap !== 'none') notes.push('Упаковку и ленту флорист добавит к сумме.');
-    notes.push('Цены за ветку по прайсу магазина, оплата на кассе.');
-    $('#floristNote').textContent = notes.join(' ');
-    var care = $('#floristCare');
-    care.textContent = '';
-    care.appendChild(el('h3', null, 'Дома'));
-    var box = el('div', 'care');
-    renderCare(box, null);
-    care.appendChild(box);
-    florist.scrollTop = 0;
-    if (navigator.wakeLock && navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }).catch(function () {});
-    if (!history.state || !history.state.florist) history.pushState({ florist: 1 }, '');
-    $('#floristBack').focus({ preventScroll: true });
+    $('#floristNote').textContent = (state.wrap !== 'none' ? 'Упаковку флорист добавит к сумме. ' : '') + 'Цены за ветку по прайсу магазина, оплата на кассе.';
+    $('#btnShare').hidden = FRAMED;
+    renderCare($('#careBox'), Object.keys(state.counts));
+    floristScene = scene.clone();
+    showFlorist($('#btnFlorist'));
+    drawFloristStage();
   }
-  function closeFlorist(fromPop) {
-    if (florist.hidden) return;
-    florist.hidden = true;
-    document.body.style.overflow = '';
-    if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
-    if (!fromPop && history.state && history.state.florist) history.back();
+  function openFloristItem(item, size, opener) {
+    floristScene = null;
+    $('#floristTitle').textContent = item.kind === 'stem' ? 'Соберите, пожалуйста, моно-букет' : 'Соберите, пожалуйста, такой букет';
+    $('#floristStage').hidden = true;
+    var ph = $('#floristPhoto');
+    ph.hidden = false;
+    ph.src = 'assets/cat/' + item.id + '-' + (item.card || 0) + '.webp';
+    ph.alt = item.title;
+    var spec = $('#spec');
+    spec.textContent = '';
+    var sizeTxt = size && size.s ? (/см$/.test(size.s) ? 'длина ' + size.s : 'размер ' + size.s) : '';
+    spec.appendChild(specRow('', item.title, sizeTxt + (size && size.photo && item.kind !== 'stem' ? (sizeTxt ? ', ' : '') + 'как на фото' : ''), money(size ? size.p : item.from)));
+    $('#floristCard').hidden = true;
+    var total = $('#floristTotal');
+    total.textContent = '';
+    total.appendChild(el('span', null, 'Цена'));
+    total.appendChild(el('span', null, money(size ? size.p : item.from)));
+    $('#floristNote').textContent = 'Цена из каталога магазина. Если какого-то цветка сегодня нет, флорист предложит замену. Оплата на кассе.';
+    $('#btnShare').hidden = true;
+    renderCare($('#careBox'), item.parts ? Object.keys(item.parts) : (item.flower ? [item.flower] : []));
+    showFlorist(opener);
   }
   $('#btnFlorist').addEventListener('click', openFlorist);
-  $('#floristBack').addEventListener('click', function () { closeFlorist(); });
-  $('#btnBack2').addEventListener('click', function () { closeFlorist(); });
-  window.addEventListener('popstate', function () { closeFlorist(true); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeFlorist(); });
+  $('#floristBack').addEventListener('click', function () { popOverlay(); });
 
   /* картинка букета, чтобы отправить близким */
   function shareImage() {
@@ -495,38 +539,35 @@
     c.width = Wc; c.height = Hc;
     var x = c.getContext('2d');
     var g = x.createRadialGradient(Wc / 2, 520, 60, Wc / 2, 560, 900);
-    g.addColorStop(0, '#fffdfd'); g.addColorStop(0.6, '#fbf1f2'); g.addColorStop(1, '#f1dfe2');
+    g.addColorStop(0, '#fffdfc'); g.addColorStop(0.6, '#f8eff0'); g.addColorStop(1, '#f0e2e4');
     x.fillStyle = g; x.fillRect(0, 0, Wc, Hc);
-    x.fillStyle = '#3a2a2e';
+    x.fillStyle = '#2b2326';
     x.textAlign = 'center';
     x.font = '300 44px Onest, system-ui, sans-serif';
-    x.fillText('ц в е т о ч н и к', Wc / 2, 88);
-    var sc = new B.Scene(CAT);
-    sc.seed = scene.seed; sc.wrap = state.wrap; sc.ribbon = state.ribbon; sc.stemLen = scene.stemLen;
-    sc.heads = scene.heads.map(function (hd) { return Object.assign({}, hd, { fx: null, fy: null, born: 0, t0: 0 }); });
+    x.fillText('ц в е т о ч н и к', Wc / 2, 92);
     var layer = document.createElement('canvas');
     layer.width = Wc; layer.height = 960;
-    sc.draw(layer.getContext('2d'), { w: Wc, h: 960, dpr: 2.2, ruler: true, static: true, labelBg: '#fcf3f4' });
-    x.drawImage(layer, 0, 120);
+    scene.clone().draw(layer.getContext('2d'), { w: Wc, h: 960, static: true, top: 20, fill: 0.86 });
+    x.drawImage(layer, 0, 130);
     x.textAlign = 'left';
-    x.fillStyle = '#3a2a2e';
+    x.fillStyle = '#2b2326';
     x.font = '600 64px Onest, system-ui, sans-serif';
-    x.fillText(money(s.sum), 80, 1160);
+    x.fillText(money(s.sum), 80, 1170);
     var pw = x.measureText(money(s.sum)).width;
     x.font = '400 32px Onest, system-ui, sans-serif';
-    x.fillStyle = '#6f5a60';
-    x.fillText(s.unknown.length || state.wrap !== 'none' ? 'за цветы, упаковка отдельно' : 'за цветы', 80 + pw + 20, 1160);
-    x.fillStyle = '#3a2a2e';
+    x.fillStyle = '#74656a';
+    x.fillText(state.wrap !== 'none' ? 'за цветы, упаковка отдельно' : 'за цветы', 80 + pw + 20, 1170);
+    x.fillStyle = '#2b2326';
     x.font = '400 38px Onest, system-ui, sans-serif';
     var lines = wrapText(x, cap(compText(state.counts)), Wc - 160);
-    var y = 1232;
-    lines.slice(0, 3).forEach(function (l) { x.fillText(l, 80, y); y += 50; });
+    var y = 1240;
+    lines.slice(0, 2).forEach(function (l) { x.fillText(l, 80, y); y += 50; });
     x.font = '400 32px Onest, system-ui, sans-serif';
-    x.fillStyle = '#6f5a60';
-    x.fillText((state.wrap === 'none' ? 'Без упаковки' : wrapName(state.wrap)) + ', лента ' + ribbonName(state.ribbon).toLowerCase(), 80, y + 2);
+    x.fillStyle = '#74656a';
+    x.fillText(cap(wrapById[state.wrap].full) + ', диаметр около ' + scene.metrics().diameter + NB + 'см', 80, y + 2);
     x.textAlign = 'center';
     x.font = '400 28px Onest, system-ui, sans-serif';
-    x.fillText('Цветочник, Калининград, ' + S.address, Wc / 2, Hc - 48);
+    x.fillText((DEMO ? 'Демо SmartLink для «Цветочника», ' : 'Цветочник, ') + 'Калининград, ' + S.address, Wc / 2, Hc - 48);
     return new Promise(function (res) { c.toBlob(res, 'image/png'); });
   }
   function wrapText(x, text, maxW) {
@@ -555,71 +596,29 @@
     }).catch(function () { btn.disabled = false; toast('Не получилось сделать картинку, попробуйте ещё раз'); });
   });
 
-  /* ---------- маленькие букеты для идей и бюджета ---------- */
-  function miniBouquet(canvas, parts, wrap, ribbon, seed) {
-    var r = canvas.getBoundingClientRect();
-    var w = Math.round((r.width || 200) * DPR), h = Math.round((r.height || 240) * DPR);
-    canvas.width = w; canvas.height = h;
-    var sc = new B.Scene(CAT);
-    sc.seed = seed || 11; sc.wrap = wrap; sc.ribbon = ribbon; sc.hand = false;
-    sc.set(parts, true);
-    sc.draw(canvas.getContext('2d'), { w: w, h: h, dpr: DPR, static: true, hand: false });
-    return sc.metrics();
+  /* ---------- маленькие букеты (подбор под бюджет) ---------- */
+  var minis = [];
+  function drawMini(m) {
+    var r = m.canvas.getBoundingClientRect();
+    if (!r.width) return;
+    m.canvas.width = Math.round(r.width * DPR_MINI); m.canvas.height = Math.round(r.height * DPR_MINI);
+    m.scene.draw(m.canvas.getContext('2d'), { w: m.canvas.width, h: m.canvas.height, static: true, top: 4 * DPR_MINI, fill: 0.96, minSpan: 18, minSpanNone: 16, anchor: 0.44 });
   }
-  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) { if (e.isIntersecting && e.target.__draw) { e.target.__draw(); e.target.__draw = null; io.unobserve(e.target); } });
-  }, { rootMargin: '200px 300px' }) : null;
-  function lazyDraw(canvas, fn) { if (io) { canvas.__draw = fn; io.observe(canvas); } else fn(); }
-
-  function loadParts(parts, wrap, ribbon, label) {
-    state.counts = {};
-    Object.keys(parts).forEach(function (id) { if (byId[id]) state.counts[id] = parts[id]; });
-    if (wrap) state.wrap = wrap;
-    if (ribbon) state.ribbon = ribbon;
-    update(true);
-    document.getElementById('builder').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-    if (label) toast(label);
-  }
-
-  function partsPrice(parts) {
-    var sum = 0, unknown = [];
-    Object.keys(parts).forEach(function (id) { var p = unitPrice(byId[id]); if (p == null) unknown.push(byId[id]); else sum += p * parts[id]; });
-    return { sum: sum, unknown: unknown };
-  }
-
-  function buildIdeas() {
-    var list = $('#ideaList');
-    S.ideas.forEach(function (idea, i) {
-      var card = el('article', 'idea');
-      card.setAttribute('role', 'listitem');
-      var img = el('div', 'idea__img'), c = document.createElement('canvas');
-      c.setAttribute('role', 'img');
-      c.setAttribute('aria-label', idea.name);
-      img.appendChild(c);
-      card.appendChild(img);
-      var body = el('div', 'idea__body');
-      body.appendChild(el('h3', 'idea__name', idea.name));
-      body.appendChild(el('p', 'idea__comp', cap(compText(idea.parts)) + (idea.note ? ' (' + idea.note + ')' : '')));
-      var pp = partsPrice(idea.parts), price = el('div', 'idea__price', money(pp.sum) + ' ');
-      price.appendChild(el('small', null, 'за цветы' + (pp.unknown.length ? ', ' + pp.unknown.map(function (f) { return f.name.toLowerCase(); }).join(', ') + ' отдельно' : '')));
-      body.appendChild(price);
-      var missing = Object.keys(idea.parts).filter(function (id) { return !byId[id].inStock; });
-      if (missing.length) body.appendChild(el('p', 'idea__comp', 'Сегодня нет: ' + missing.map(function (id) { return byId[id].name.toLowerCase(); }).join(', ') + '. Флорист предложит замену.'));
-      var go = el('button', 'btn btn--soft btn--small', 'Собрать такой');
-      go.type = 'button';
-      go.addEventListener('click', function () { loadParts(idea.parts, idea.wrap, idea.ribbon, 'Открыли «' + idea.name + '», можно менять'); });
-      body.appendChild(go);
-      card.appendChild(body);
-      list.appendChild(card);
-      lazyDraw(c, function () { miniBouquet(c, idea.parts, idea.wrap, idea.ribbon, 101 + i); });
-    });
+  function redrawMinis() { minis.forEach(drawMini); if (!florist.hidden) drawFloristStage(); }
+  function miniBouquet(canvas, counts, wrap, seed) {
+    var sc = new PB.Scene(CAT);
+    sc.seed = seed; sc.wrap = wrap; sc.set(counts, true);
+    var m = { canvas: canvas, scene: sc };
+    minis.push(m);
+    requestAnimationFrame(function () { drawMini(m); });
+    return sc;
   }
 
   /* ---------- подбор под бюджет ---------- */
   var budgetValue = 0;
   function pickAvail(part) {
     var ids = [part.id].concat(part.alt || []);
-    for (var i = 0; i < ids.length; i++) { var f = byId[ids[i]]; if (f && f.inStock && unitPrice(f) != null) return f; }
+    for (var i = 0; i < ids.length; i++) { var f = byId[ids[i]]; if (f && f.inStock) return f; }
     return null;
   }
   function variantFor(recipe, budget) {
@@ -648,7 +647,7 @@
     if (parts.reduce(function (a, p) { return a + p.n; }, 0) < 3) return null;
     var counts = {};
     parts.forEach(function (p) { counts[p.f.id] = p.n; });
-    return { name: recipe.name, counts: counts, cost: cost(), wrap: recipe.wrap, ribbon: recipe.ribbon };
+    return { name: recipe.name, counts: counts, cost: cost(), wrap: recipe.wrap };
   }
   function buildBudget() {
     var chips = $('#budgetChips'), input = $('#budgetInput');
@@ -668,42 +667,200 @@
   }
   function setBudget(v) {
     budgetValue = v;
-    Array.prototype.forEach.call($('#budgetChips').children, function (b) { radio(b, +b.dataset.v === v); });
+    each($('#budgetChips').children, function (b) { radio(b, +b.dataset.v === v); });
     var list = $('#budgetList');
     list.textContent = '';
+    minis = [];
     var vs = S.budget.recipes.map(function (r) { return variantFor(r, v); }).filter(Boolean);
     if (!vs.length) {
-      var cheapest = S.flowers.filter(function (f) { return f.inStock && unitPrice(f) != null; }).sort(function (a, b) { return unitPrice(a) - unitPrice(b); })[0];
+      var cheapest = S.flowers.filter(function (f) { return f.inStock; }).sort(function (a, b) { return unitPrice(a) - unitPrice(b); })[0];
       var n = cheapest ? Math.floor(v / unitPrice(cheapest)) : 0;
-      list.appendChild(el('p', 'variants__empty', n >= 1 ? 'На эту сумму получится ' + n + NB + plural(n, cheapest.forms) + '. Добавьте их в конструкторе выше.' : 'Сумма меньше цены одного цветка. Попробуйте больше.'));
+      list.appendChild(el('p', 'variants__empty', n >= 1 ? 'На эту сумму получится ' + n + NB + plural(n, cheapest.forms) + '.' : 'Сумма меньше цены одного цветка. Попробуйте больше.'));
       return;
     }
     vs.forEach(function (vr, i) {
       var card = el('article', 'variant');
       card.setAttribute('role', 'listitem');
-      var img = el('div', 'variant__img'), c = document.createElement('canvas');
+      var c = document.createElement('canvas');
       c.setAttribute('role', 'img');
       c.setAttribute('aria-label', vr.name);
-      img.appendChild(c);
-      card.appendChild(img);
-      var body = el('div', 'variant__body');
+      card.appendChild(c);
+      var body = el('div');
       body.appendChild(el('h3', 'variant__name', vr.name));
       body.appendChild(el('p', 'variant__comp', cap(compText(vr.counts))));
-      var pr = el('div', 'variant__price', money(vr.cost));
-      body.appendChild(pr);
       var dia = el('p', 'variant__comp', '');
       body.appendChild(dia);
-      var go = el('button', 'btn btn--soft btn--small', 'Собрать такой');
-      go.type = 'button';
-      go.addEventListener('click', function () { loadParts(vr.counts, vr.wrap, vr.ribbon, 'Вариант «' + vr.name + '» в конструкторе'); });
-      body.appendChild(go);
+      var row = el('div', 'variant__row');
+      row.appendChild(el('span', 'variant__price', money(vr.cost)));
+      var go = el('button', 'btn btn--soft btn--small', 'Собрать'); go.type = 'button';
+      go.addEventListener('click', function () { popOverlay(function () { loadParts(vr.counts, vr.wrap, 'Вариант «' + vr.name + '» в конструкторе, можно менять'); }); });
+      row.appendChild(go);
+      body.appendChild(row);
       card.appendChild(body);
       list.appendChild(card);
-      requestAnimationFrame(function () {
-        var m = miniBouquet(c, vr.counts, vr.wrap, vr.ribbon, 300 + i);
-        dia.textContent = 'Диаметр около ' + m.diameter + NB + 'см, упаковка не входит';
-      });
+      var sc = miniBouquet(c, vr.counts, vr.wrap, 300 + i);
+      dia.textContent = 'Диаметр около ' + sc.metrics().diameter + NB + 'см';
     });
+  }
+
+  /* ---------- готовые букеты ---------- */
+  var FILTERS = [
+    { id: 'all', name: 'Все', test: function () { return true; } },
+    { id: 'duo', name: 'Дуо букеты', test: function (it) { return it.kind === 'duo'; } },
+    { id: 'mono', name: 'Моно букеты', test: function (it) { return it.kind === 'mono' || it.kind === 'stem'; } },
+    { id: 'cheap', name: 'До 3' + NB + '000' + NB + '₽', test: function (it) { return it.kind !== 'stem' && it.from <= 3000; } }
+  ];
+  var catFilter = 'all';
+  var ITEMS = CATALOG.items.slice().sort(function (a, b) {
+    var o = { duo: 0, mono: 1, stem: 2 };
+    return o[a.kind] - o[b.kind];
+  });
+  function itemPrice(it) {
+    return (it.sizes.length > 1 ? 'от ' : '') + money(it.from);
+  }
+  function buildCatalog() {
+    var fl = $('#catFilters');
+    FILTERS.forEach(function (f) {
+      var n = ITEMS.filter(f.test).length;
+      var b = el('button', 'chip', f.name); b.type = 'button';
+      b.appendChild(el('small', null, String(n)));
+      b.dataset.f = f.id;
+      b.addEventListener('click', function () { catFilter = f.id; renderCatalog(); });
+      fl.appendChild(b);
+    });
+    var grid = $('#catGrid');
+    ITEMS.forEach(function (it) {
+      var b = el('button', 'card'); b.type = 'button';
+      b.setAttribute('role', 'listitem');
+      var box = el('span', 'card__img');
+      var img = el('img');
+      img.loading = 'lazy'; img.decoding = 'async';
+      img.src = 'assets/cat/' + it.id + '-c.webp';
+      img.alt = '';
+      img.width = 600; img.height = 750;
+      box.appendChild(img);
+      if (it.badge) box.appendChild(el('span', 'badge', it.badge));
+      b.appendChild(box);
+      var body = el('span', 'card__body');
+      body.appendChild(el('span', 'card__title', it.title));
+      var pr = el('span', 'card__price', itemPrice(it));
+      if (it.kind === 'stem') pr.appendChild(el('small', null, ' за ветку'));
+      body.appendChild(pr);
+      b.appendChild(body);
+      b.addEventListener('click', function () { openItem(it, b); });
+      b.dataset.id = it.id;
+      grid.appendChild(b);
+    });
+    renderCatalog();
+  }
+  function renderCatalog() {
+    var f = FILTERS.filter(function (x) { return x.id === catFilter; })[0];
+    each($('#catFilters').children, function (b) { radio(b, b.dataset.f === catFilter); });
+    var n = 0;
+    each($('#catGrid').children, function (b) {
+      var it = ITEMS.filter(function (x) { return x.id === b.dataset.id; })[0];
+      var on = f.test(it);
+      b.hidden = !on;
+      if (on) n++;
+    });
+    $('#catCount').textContent = n + NB + plural(n, ['позиция', 'позиции', 'позиций']);
+  }
+
+  function itemText(it) {
+    if (it.text) return it.text;
+    if (it.kind === 'stem') {
+      var t = 'Цена за одну ветку';
+      if (it.sizes.length > 1) t += ': ' + it.sizes.map(function (s) { return s.s + ' за ' + money(s.p); }).join(', ');
+      return t + '. Соберите моно-букет из нужного числа цветов.';
+    }
+    var ph = it.sizes.filter(function (s) { return s.photo && s.s; })[0];
+    var t2 = 'Дуо букет.';
+    if (ph) t2 += ' На фото размер ' + ph.s + '.';
+    if (it.sizes.length > 1) t2 += ' Состав каждого размера подскажет флорист.';
+    return t2;
+  }
+  var curItem = null, curSize = null;
+  function openItem(it, opener) {
+    curItem = it;
+    var gal = $('#itemGallery');
+    gal.textContent = '';
+    var order = [];
+    for (var i = 0; i < it.n; i++) order.push(i);
+    if (it.card) { order.splice(order.indexOf(it.card), 1); order.unshift(it.card); }
+    order.forEach(function (k, j) {
+      var img = el('img');
+      img.decoding = 'async';
+      if (j > 0) img.loading = 'lazy';
+      img.src = 'assets/cat/' + it.id + '-' + k + '.webp';
+      img.alt = j === 0 ? it.title : '';
+      gal.appendChild(img);
+    });
+    var old = $('#itemDots');
+    if (old) old.remove();
+    if (order.length > 1) {
+      var dots = el('div', 'gallery__dots'); dots.id = 'itemDots';
+      order.forEach(function (k, j) { var d = el('i'); if (!j) d.className = 'is-on'; dots.appendChild(d); });
+      gal.parentNode.insertBefore(dots, gal.nextSibling);
+      gal.onscroll = function () {
+        var idx = Math.round(gal.scrollLeft / Math.max(1, gal.clientWidth));
+        each(dots.children, function (d, j) { d.className = j === idx ? 'is-on' : ''; });
+      };
+    } else gal.onscroll = null;
+    gal.scrollLeft = 0;
+    var bd = $('#itemBadge');
+    bd.hidden = !it.badge; bd.textContent = it.badge || '';
+    $('#itemTitle').textContent = it.title;
+    $('#itemText').textContent = itemText(it);
+    var sz = $('#itemSizes');
+    sz.textContent = '';
+    curSize = it.sizes.filter(function (s) { return s.photo; })[0] || it.sizes[0];
+    if (it.sizes.length > 1) {
+      it.sizes.forEach(function (s) {
+        var b = el('button', 'size'); b.type = 'button';
+        b.appendChild(el('b', null, s.s));
+        b.appendChild(el('span', null, money(s.p)));
+        if (s.photo && it.kind !== 'stem') b.appendChild(el('small', null, 'на фото'));
+        b.addEventListener('click', function () { curSize = s; renderSizes(); });
+        b.__s = s;
+        sz.appendChild(b);
+      });
+    }
+    renderSizes();
+    var act = $('#itemActions');
+    act.textContent = '';
+    if (it.kind === 'stem') {
+      var go = el('button', 'btn btn--primary', 'Собрать из них букет'); go.type = 'button';
+      go.addEventListener('click', function () {
+        var parts = {}; parts[it.flower] = it.mono;
+        if (/60/.test(curSize.s)) state.len = 60; else if (/50/.test(curSize.s)) state.len = 50;
+        popOverlay(function () { loadParts(parts, 'white', it.mono + NB + plural(it.mono, byId[it.flower].forms) + ' в конструкторе, число можно менять'); });
+      });
+      act.appendChild(go);
+    } else {
+      var show = el('button', 'btn btn--primary', 'Показать флористу'); show.type = 'button';
+      show.addEventListener('click', function () { openFloristItem(it, curSize, show); });
+      act.appendChild(show);
+      if (it.parts) {
+        var like = el('button', 'btn btn--soft', 'Собрать похожий самому'); like.type = 'button';
+        like.addEventListener('click', function () {
+          popOverlay(function () { loadParts(it.parts, it.wrap, it.extra ? 'Состав примерный. ' + it.extra : 'Состав примерный, можно менять'); });
+        });
+        act.appendChild(like);
+      }
+    }
+    var src = $('#itemSource');
+    src.textContent = '';
+    if (it.url) {
+      src.appendChild(document.createTextNode('Фото и цена с сайта магазина. '));
+      var a = el('a', null, 'Открыть на сайте'); a.href = it.url; a.target = '_blank'; a.rel = 'noopener';
+      src.appendChild(a);
+    } else src.textContent = 'Фото и цена из карточки магазина на Яндекс Картах.';
+    openSheet('sheetItem', opener);
+  }
+  function renderSizes() {
+    each($('#itemSizes').children, function (b) { radio(b, b.__s === curSize); });
+    var it = curItem;
+    $('#itemPrice').textContent = money(curSize ? curSize.p : it.from) + (it.kind === 'stem' ? ' за ветку' : '');
   }
 
   /* ---------- оценка ---------- */
@@ -750,20 +907,19 @@
     });
   }
   function feedbackText() {
-    var t = 'Отзыв со страницы в магазине. Оценка: ' + rating + ' из 5.';
+    var t = (DEMO ? 'Отзыв с демо-страницы SmartLink. ' : 'Отзыв со страницы в магазине. ') + 'Оценка: ' + rating + ' из 5.';
     if (reasons.length) t += ' Что не так: ' + reasons.join(', ').toLowerCase() + '.';
     var c = $('#rateText').value.trim();
     if (c) t += ' ' + c;
     return t;
   }
   function updateSend() {
-    var text = encodeURIComponent(feedbackText());
-    $('#sendWa').href = 'https://wa.me/' + S.manager.whatsapp + '?text=' + text;
+    $('#sendWa').href = 'https://wa.me/' + S.manager.whatsapp + '?text=' + encodeURIComponent(feedbackText());
     $('#sendTg').href = 'https://t.me/' + S.manager.telegram;
   }
   function setRating(v) {
     rating = v;
-    Array.prototype.forEach.call($('#stars').children, function (b, i) { b.classList.toggle('is-on', i < v); b.setAttribute('aria-pressed', i < v ? 'true' : 'false'); });
+    each($('#stars').children, function (b, i) { b.classList.toggle('is-on', i < v); b.setAttribute('aria-pressed', i < v ? 'true' : 'false'); });
     $('#rateGood').hidden = v < 5;
     $('#rateBad').hidden = v >= 5;
     updateSend();
@@ -775,27 +931,36 @@
       try {
         var p = new Intl.DateTimeFormat('ru-RU', { timeZone: S.timezone, hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
         var h = +p.filter(function (x) { return x.type === 'hour'; })[0].value, m = +p.filter(function (x) { return x.type === 'minute'; })[0].value;
-        return h * 60 + m;
+        return (h % 24) * 60 + m;
       } catch (e) { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
     }
     function mins(s) { var a = s.split(':'); return +a[0] * 60 + +a[1]; }
     var t = nowThere(), open = t >= mins(S.hours.open) && t < mins(S.hours.close);
+    var txt = open ? 'Открыто до ' + S.hours.close : 'Закрыто, откроемся в ' + S.hours.open.replace(/^0/, '');
     var st = $('#openStatus');
-    st.textContent = open ? 'Открыто до ' + S.hours.close : 'Закрыто';
+    st.textContent = txt;
     st.classList.toggle('is-closed', !open);
+    var top = $('#topStatus');
+    top.textContent = open ? 'Открыто до ' + S.hours.close : 'Закрыто';
+    top.classList.toggle('is-closed', !open);
     $('#hoursText').textContent = S.hours.text;
     $('#addrText').textContent = S.address + ', ' + S.place;
     $('#addrLink').href = S.links.route;
     $('#phoneText').textContent = S.phone.text;
     $('#phoneLink').href = S.phone.href;
-    var facts = $('#facts');
-    S.facts.forEach(function (f) { facts.appendChild(el('li', null, f)); });
     var so = $('#socials');
     [['Telegram', S.links.telegram], ['WhatsApp', S.links.whatsapp], ['MAX', S.links.max], ['Сайт', S.links.site]].forEach(function (x) {
       if (!x[1]) return;
       var a = el('a', 'social', x[0]);
       a.href = x[1]; a.target = '_blank'; a.rel = 'noopener';
       so.appendChild(a);
+    });
+    var dl = $('#services');
+    S.services.forEach(function (s) {
+      var d = el('div');
+      d.appendChild(el('dt', null, s.title));
+      d.appendChild(el('dd', null, s.text));
+      dl.appendChild(d);
     });
     var mb = $('#madeBy');
     mb.textContent = S.madeBy.name; mb.href = S.madeBy.href;
@@ -809,42 +974,80 @@
     if (action) {
       var b = el('button', null, action);
       b.type = 'button';
-      b.style.cssText = 'margin-left:12px;border:0;background:none;color:#f2c5cc;font-weight:600;cursor:pointer;padding:0';
       b.addEventListener('click', function () { t.hidden = true; fn(); });
       t.appendChild(b);
     }
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.hidden = true; }, action ? 5000 : 2600);
+    toastTimer = setTimeout(function () { t.hidden = true; }, action ? 5000 : 3000);
   }
+
+  /* ---------- состояние при обновлении страницы на Claude ---------- */
+  var hot = window.claude && window.claude.hot, startTab = null, started = false, built = false;
+  function applyHot(d) {
+    if (!d || typeof d !== 'object') return false;
+    var got = false;
+    if (d.counts && typeof d.counts === 'object') {
+      state.counts = {};
+      Object.keys(d.counts).forEach(function (id) { var n = d.counts[id] | 0; if (byId[id] && n > 0) state.counts[id] = Math.min(101, n); });
+      got = true;
+    }
+    if (wrapById[d.wrap]) state.wrap = d.wrap;
+    if (d.len === 50 || d.len === 60) state.len = d.len;
+    if (d.card && typeof d.card === 'object') state.card = { occasion: d.card.occasion || null, text: String(d.card.text || '') };
+    if (TABS[d.tab]) startTab = d.tab;
+    return got;
+  }
+  if (hot && hot.snapshot) {
+    try { hot.snapshot(function () { return { counts: state.counts, wrap: state.wrap, len: state.len, card: state.card, tab: curTab }; }); } catch (e) { /* без снимка */ }
+  }
+  window.addEventListener('hashchange', function () { if (!built) return; var t = tabFromHash(); if (t !== curTab) setTab(t, true); });
 
   /* ---------- запуск ---------- */
   progress(0.1);
-  var fontsReady = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('300 20px Onest'), new Promise(function (r) { setTimeout(r, 700); })]) : Promise.resolve();
-  Promise.all([loadStock(), fontsReady]).then(function () {
-    warmSprites(function () {
-      buildRail();
-      buildOptions();
-      renderCard();
-      buildIdeas();
-      buildBudget();
-      buildRate();
-      buildAbout();
+  var fontsReady = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('300 20px Onest').catch(function () {}), new Promise(function (r) { setTimeout(r, 700); })]) : Promise.resolve();
+  function start(d) {
+    if (started) {
+      /* снимок пришёл позже запуска: возвращаем букет и открытку */
+      if (applyHot(d) && built) { renderCard(); update(true); }
+      return;
+    }
+    started = true;
+    applyHot(d);
+    boot();
+  }
+  if (hot && hot.ready) { try { hot.ready(start); } catch (e) { start({}); } setTimeout(function () { start({}); }, 1500); }
+  else start((hot && hot.data) || {});
+
+  function boot() { Promise.all([loadStock(), fontsReady]).catch(function () {}).then(function () {
+    progress(0.35);
+    buildRail();
+    buildOptions();
+    buildCatalog();
+    buildBudget();
+    buildRate();
+    buildAbout();
+    renderCard();
+    setTab(location.hash ? tabFromHash() : (startTab || 'build'), true);
+    update(true);
+    built = true;
+    /* фото для текущего букета и упаковок, остальное догрузим в простое */
+    var first = scene.files().concat(PB.filesFor([], 'white'), PB.filesFor([], 'pink'));
+    var done = 0;
+    first.forEach(function (n) { var c = PB.img(n); if (c.ok) done++; else c.wait.push(function () { done++; progress(0.35 + 0.6 * done / first.length); }); });
+    PB.preload(first, 3500).then(function () {
       resize();
-      update(true);
       hideLoader();
-      /* остальные варианты головок дорисуем в простое */
-      var rest = [];
-      S.flowers.forEach(function (f) { for (var v = 1; v < 4; v++) rest.push([f, v]); });
+      var rest = ['rose-red', 'rose-pink', 'rose-white', 'peony-blush', 'sprayrose', 'hydrangea', 'peony-fuchsia', 'reflex-white', 'carnation', 'spraychrys', 'spider', 'reflex-pink', 'french-red'];
       (function idle() {
-        var job = rest.shift();
-        if (!job) return;
-        F.sprite(job[0].type, job[0].pal, job[1], 100);
-        (window.requestIdleCallback || function (fn) { return setTimeout(fn, 30); })(idle);
+        var t = rest.shift();
+        if (!t) return;
+        PB.img('h-' + t + '.webp');
+        (window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); })(idle);
       })();
     });
-  });
-  window.CVET = { shareImage: shareImage, state: state, scene: scene };
+  }); }
+  window.CVET = { shareImage: shareImage, state: state, scene: scene, setTab: setTab, openItem: function (id) { var it = ITEMS.filter(function (x) { return x.id === id; })[0]; if (it) openItem(it); } };
   var rt;
-  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { resize(); redrawMinis(); }, 120); });
 })();

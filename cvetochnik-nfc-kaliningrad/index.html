@@ -1,14 +1,15 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fbf6f6">
+<meta name="theme-color" content="#faf6f5">
 <meta name="robots" content="noindex">
-<title>Цветочник: соберите свой букет</title>
-<meta name="description" content="Соберите букет из цветов в наличии, посмотрите объём и покажите экран флористу. Цветочник, Калининград, ул. Генерала Челнокова, 39Б.">
-<meta property="og:title" content="Цветочник: соберите свой букет">
-<meta property="og:description" content="Соберите букет из цветов в наличии и покажите экран флористу.">
+<title>Демо SmartLink для магазина «Цветочник»</title>
+<meta name="claude:search" content="Демо-страница SmartLink для цветочного магазина «Цветочник» в Калининграде, не официальная страница магазина. Гость собирает букет из фотографий цветов в наличии или выбирает готовый букет из каталога и показывает экран флористу. Светлая розовая мобильная страница с вкладками, конструктором букета, каталогом с фото и ценами и сведениями о магазине.">
+<meta name="description" content="Соберите букет из цветов в наличии или выберите готовый, покажите экран флористу. Цветочник, Калининград, ул. Генерала Челнокова, 39Б.">
+<meta property="og:title" content="Демо SmartLink для магазина «Цветочник»">
+<meta property="og:description" content="Пример страницы для гостей магазина: собрать букет из цветов в наличии или выбрать готовый и показать экран флористу.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://glebgold.github.io/smartlink-previews/cvetochnik-nfc-kaliningrad/">
@@ -16,20 +17,20 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/photo/thumbs.webp" as="image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23f4e2e5'/%3E%3Cpath d='M32 20c-5 0-8 4-6 8s9 4 10-1-3-9-8-8M24 25c-5 4-4 13 3 16s14 0 15-7M41 24c4 5 3 13-3 17M33 43c0 6 1 9 0 13' fill='none' stroke='%23a35d69' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   /* заставка: видна сразу, до загрузки стилей и скриптов */
-  .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #fbf6f6; transition: opacity .5s ease, visibility .5s; }
+  .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #faf6f5; transition: opacity .45s ease, visibility .45s; }
   .loader.is-done { opacity: 0; visibility: hidden; }
   .loader__inner { display: grid; justify-items: center; gap: 14px; transform: translateY(-4vh); }
-  .loader svg { width: 112px; height: 150px; overflow: visible; }
+  .loader svg { width: 104px; height: 140px; overflow: visible; }
   .loader .ln { fill: none; stroke: #a35d69; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .95s cubic-bezier(.6,.05,.3,1) forwards; animation-delay: var(--d, 0s); }
   .loader .petal-fill { fill: #f2d4d9; opacity: 0; animation: bloom .8s ease forwards .75s; transform-origin: 50px 44px; }
-  .loader__word { font: 300 26px/1 Onest, system-ui, sans-serif; letter-spacing: .08em; color: #3a2a2e; opacity: 0; animation: rise .6s ease forwards .45s; }
+  .loader__word { font: 300 26px/1 Onest, system-ui, sans-serif; letter-spacing: .08em; color: #2b2326; opacity: 0; animation: rise .6s ease forwards .45s; }
   .loader__line { width: 120px; height: 1px; background: #ead2d6; overflow: hidden; opacity: 0; animation: rise .4s ease forwards .55s; }
   .loader__line i { display: block; height: 100%; width: 0; background: #a35d69; transition: width .25s ease; }
-  .loader__note { font: 400 13px/1.3 Onest, system-ui, sans-serif; color: #7d666c; opacity: 0; animation: rise .6s ease forwards .7s; }
+  .loader__note { font: 400 13px/1.3 Onest, system-ui, sans-serif; color: #77676c; opacity: 0; animation: rise .6s ease forwards .7s; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   @keyframes bloom { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -38,9 +39,10 @@
     .loader .petal-fill, .loader__word, .loader__line, .loader__note { animation: none; opacity: 1; }
   }
 </style>
+<link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/app.css">
 </head>
-<body>
+<body class="has-demo">
 
 <div class="loader" id="loader" aria-hidden="true">
   <div class="loader__inner">
@@ -57,171 +59,158 @@
     </svg>
     <div class="loader__word">цветочник</div>
     <div class="loader__line"><i id="loaderBar"></i></div>
-    <div class="loader__note">Готовим цветы для вашего букета</div>
+    <div class="loader__note">Раскладываем цветы</div>
   </div>
 </div>
 
+<p class="demo" id="demoNote">Демо SmartLink, не официальная страница магазина</p>
+
 <header class="top">
-  <a class="brand" href="#builder" aria-label="Цветочник, к конструктору">
+  <span class="brand">
     <svg class="brand__rose" viewBox="28 22 44 90" aria-hidden="true"><path d="M51 33c-4-2-9 0-9 5 0 5 6 7 10 4 4-3 3-10-2-12-6-2-13 2-13 9M38 32c-6 5-6 15 0 20 6 5 17 5 22-1 5-6 4-15-1-20-4-4-10-5-15-4M35 38c-6 3-8 12-4 18 4 7 14 9 21 7M60 30c7 3 10 11 7 18-2 6-8 10-15 10M50 63c-1 14 1 28-1 44M50 90c-5-7-14-9-21-5 5 7 14 9 21 5"/></svg>
     <span class="brand__word">цветочник</span>
-  </a>
-  <nav class="top__nav" aria-label="Разделы">
-    <a class="top__link" href="#rate"><span class="star" aria-hidden="true">★</span> 5,0</a>
-    <a class="top__link" href="#about">О магазине</a>
-  </nav>
+  </span>
+  <span class="top__status" id="topStatus"></span>
 </header>
 
+<nav class="tabs" aria-label="Разделы">
+  <div class="tabs__in" id="tabs" role="tablist">
+  <button class="tabs__btn" type="button" role="tab" id="tab-build" aria-controls="panel-build" data-tab="build">Собрать букет</button>
+  <button class="tabs__btn" type="button" role="tab" id="tab-ready" aria-controls="panel-ready" data-tab="ready">Готовые</button>
+  <button class="tabs__btn" type="button" role="tab" id="tab-shop" aria-controls="panel-shop" data-tab="shop">О магазине</button>
+  </div>
+</nav>
+
 <main id="main">
-  <section class="builder" id="builder" aria-labelledby="builderTitle">
+  <!-- конструктор -->
+  <section class="panel" id="panel-build" role="tabpanel" aria-labelledby="tab-build">
+    <h1 class="visually-hidden">Соберите свой букет</h1>
     <div class="stage" id="stageWrap">
-      <canvas id="stage" aria-label="Ваш букет" role="img"></canvas>
-      <div class="stage__head">
-        <h1 class="stage__title" id="builderTitle">Соберите свой букет</h1>
-        <p class="stage__lead" id="stageLead">Добавляйте цветы ниже, букет соберётся сам. Потом покажите экран флористу.</p>
-      </div>
+      <canvas id="stage" role="img" aria-label="Ваш букет"></canvas>
       <div class="stage__empty" id="stageEmpty">
-        <p>Нажмите на цветок ниже, чтобы начать</p>
+        <p class="stage__title">Соберите свой букет</p>
+        <p class="stage__lead">Нажимайте на цветы ниже. Букет соберётся здесь из фотографий наших цветов, потом покажите экран флористу.</p>
       </div>
+      <span class="stage__dia" id="stageDia" hidden></span>
       <div class="stage__tools" id="stageTools" hidden>
         <button class="tool" type="button" id="btnShuffle" aria-label="Перемешать цветы в букете">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5c2.2 0 3.4 1 4.6 2.8l1.8 2.6c1.2 1.8 2.4 2.6 4.6 2.6H20M4 17h3.5c1.5 0 2.5-.5 3.4-1.4M20 7h-1.5c-1.5 0-2.5.5-3.4 1.4M17.5 4.5 20 7l-2.5 2.5M17.5 12.5 20 15l-2.5 2.5"/></svg>
-          <span>Перемешать</span>
         </button>
         <button class="tool" type="button" id="btnClear" aria-label="Убрать все цветы">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12"/></svg>
-          <span>Очистить</span>
         </button>
       </div>
     </div>
 
-    <p class="stage__meta" id="stageMeta" aria-live="polite"></p>
-
     <div class="odd" id="oddHint" hidden>
       <p class="odd__text" id="oddText"></p>
-      <div class="odd__actions">
-        <button class="btn btn--soft" type="button" id="oddAdd"></button>
-        <button class="btn btn--ghost" type="button" id="oddRemove">Убрать один</button>
-      </div>
+      <button class="pill" type="button" id="oddAdd">+1</button>
+      <button class="pill pill--ghost" type="button" id="oddRemove">−1</button>
     </div>
 
-    <div class="rail-head">
-      <h2 class="h2">Цветы в наличии</h2>
-      <span class="rail-head__note" id="stockNote"></span>
+    <div class="block block--rail">
+      <div class="block__head">
+        <h2 class="h2">Цветы в наличии</h2>
+        <span class="block__note" id="stockNote"></span>
+      </div>
+      <div class="rail" id="rail" role="list"></div>
     </div>
-    <div class="rail" id="rail" role="list"></div>
 
-    <div class="opts">
-      <div class="opt" id="optLength" hidden>
-        <span class="opt__label">Длина роз</span>
-        <div class="seg" role="radiogroup" aria-label="Длина роз" id="lengthSeg"></div>
-      </div>
-      <div class="opt">
-        <span class="opt__label">Упаковка</span>
-        <div class="chips" role="radiogroup" aria-label="Упаковка" id="wrapChips"></div>
-      </div>
-      <div class="opt">
-        <span class="opt__label">Лента</span>
-        <div class="dots" role="radiogroup" aria-label="Цвет ленты" id="ribbonDots"></div>
-      </div>
-      <details class="cardtext" id="cardText">
-        <summary>
-          <span class="opt__label">Открытка</span>
-          <span class="cardtext__value" id="cardValue">Добавить текст</span>
-        </summary>
-        <div class="cardtext__body">
-          <div class="chips chips--wrap" id="occasionChips" role="radiogroup" aria-label="Повод"></div>
-          <div class="wishes" id="wishList" role="radiogroup" aria-label="Готовые пожелания"></div>
-          <label class="field">
-            <span class="field__label">Свой текст</span>
-            <textarea id="cardInput" rows="3" maxlength="180" placeholder="Напишите пару слов, флорист перепишет их на открытку"></textarea>
-          </label>
-          <button class="btn btn--ghost btn--small" type="button" id="cardClear" hidden>Без открытки</button>
+    <div class="block">
+      <div class="group" id="opts">
+        <div class="row" id="optLength" hidden>
+          <span class="row__label">Длина роз</span>
+          <div class="seg" role="radiogroup" aria-label="Длина роз" id="lengthSeg"></div>
         </div>
-      </details>
-    </div>
-
-    <div class="jump">
-      <a class="jump__link" href="#ideas">Готовые идеи</a>
-      <a class="jump__link" href="#budget">Под бюджет</a>
-    </div>
-  </section>
-
-  <section class="sec" id="ideas" aria-labelledby="ideasTitle">
-    <h2 class="h2" id="ideasTitle">Дуо-букеты магазина</h2>
-    <p class="sec__lead">Возьмите за основу и поменяйте под себя. Состав примерный, флорист подстроит под наличие.</p>
-    <div class="ideas" id="ideaList" role="list"></div>
-  </section>
-
-  <section class="sec" id="budget" aria-labelledby="budgetTitle">
-    <h2 class="h2" id="budgetTitle">Подобрать под бюджет</h2>
-    <p class="sec__lead">Сколько вы хотите потратить на цветы? Покажем несколько вариантов и их размер.</p>
-    <div class="budget-form">
-      <div class="chips" id="budgetChips" role="radiogroup" aria-label="Бюджет"></div>
-      <label class="money">
-        <span class="visually-hidden">Своя сумма в рублях</span>
-        <input id="budgetInput" inputmode="numeric" pattern="[0-9 ]*" placeholder="Своя сумма" autocomplete="off">
-        <span class="money__cur" aria-hidden="true">₽</span>
-      </label>
-    </div>
-    <div class="variants" id="budgetList" role="list"></div>
-  </section>
-
-  <section class="sec" id="care" aria-labelledby="careTitle">
-    <h2 class="h2" id="careTitle">Как продлить жизнь букету</h2>
-    <p class="sec__lead" id="careLead">Добавьте цветы, и здесь появятся советы именно для вашего букета.</p>
-    <div class="care" id="careBox"></div>
-  </section>
-
-  <section class="sec sec--rate" id="rate" aria-labelledby="rateTitle">
-    <h2 class="h2" id="rateTitle">Как вам у нас?</h2>
-    <p class="sec__lead">Оценка займёт пару секунд и очень нам поможет.</p>
-    <div class="stars" id="stars" role="radiogroup" aria-label="Оценка от 1 до 5"></div>
-    <div class="rate-step" id="rateGood" hidden>
-      <p class="rate-step__title">Спасибо! Нам будет очень приятно, если вы расскажете об этом на картах.</p>
-      <div class="rate-links" id="rateLinks"></div>
-    </div>
-    <div class="rate-step" id="rateBad" hidden>
-      <p class="rate-step__title">Нам жаль, что что-то пошло не так. Расскажите управляющему, он ответит лично.</p>
-      <div class="chips chips--wrap" id="rateReasons"></div>
-      <label class="field">
-        <span class="field__label">Что нам улучшить</span>
-        <textarea id="rateText" rows="3" maxlength="600" placeholder="Напишите как есть, это прочитает управляющий"></textarea>
-      </label>
-      <div class="rate-send">
-        <a class="btn btn--primary" id="sendWa" href="#" target="_blank" rel="noopener">Отправить в WhatsApp</a>
-        <a class="btn btn--soft" id="sendTg" href="#" target="_blank" rel="noopener">Отправить в Telegram</a>
+        <div class="row row--stack">
+          <span class="row__label">Упаковка</span>
+          <div class="seg seg--wrap seg--full" role="radiogroup" aria-label="Упаковка" id="wrapSeg"></div>
+        </div>
+        <button class="row row--link" type="button" id="openCard">
+          <span class="row__label">Открытка</span>
+          <span class="row__value" id="cardValue">Добавить текст</span>
+          <svg class="row__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <button class="row row--link" type="button" id="openBudget">
+          <span class="row__label">Под бюджет</span>
+          <span class="row__value">Подобрать букет на сумму</span>
+          <svg class="row__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
       </div>
-      <p class="rate-step__small" id="rateCopied" hidden>Текст скопирован, его можно вставить в чат.</p>
-      <p class="rate-step__small">Хотите оставить отзыв публично? <span id="rateMapLinks"></span></p>
+      <p class="fine">Цены за ветку по прайсу магазина. Упаковку флорист посчитает на кассе.</p>
     </div>
   </section>
 
-  <section class="sec sec--about" id="about" aria-labelledby="aboutTitle">
-    <h2 class="h2" id="aboutTitle">Цветочник на Челнокова</h2>
-    <p class="sec__lead">Моно и дуо букеты. Ничего лишнего, только цветы и ваши эмоции.</p>
-    <div class="about">
-      <div class="about__row">
-        <span class="about__status" id="openStatus"></span>
-        <span class="about__text" id="hoursText"></span>
+  <!-- готовые букеты -->
+  <section class="panel" id="panel-ready" role="tabpanel" aria-labelledby="tab-ready" hidden>
+    <div class="block block--first">
+      <div class="block__head">
+        <h2 class="h2">Букеты магазина</h2>
+        <span class="block__note" id="catCount"></span>
       </div>
-      <a class="about__row about__row--link" id="addrLink" target="_blank" rel="noopener">
-        <span class="about__key">Адрес</span>
-        <span class="about__text" id="addrText"></span>
-      </a>
-      <a class="about__row about__row--link" id="phoneLink">
-        <span class="about__key">Телефон</span>
-        <span class="about__text" id="phoneText"></span>
-      </a>
+      <div class="filters" id="catFilters" role="radiogroup" aria-label="Какие букеты показать"></div>
+      <div class="grid" id="catGrid" role="list"></div>
+      <p class="fine">Названия, цены и фото с сайта магазина и Яндекс Карт. Если какого-то цветка сегодня нет, флорист предложит замену.</p>
     </div>
-    <ul class="facts" id="facts"></ul>
-    <div class="socials" id="socials"></div>
   </section>
 
-  <footer class="foot">
-    <p>Страница магазина «Цветочник» для гостей в зале.</p>
-    <p>Сделано в <a id="madeBy" target="_blank" rel="noopener"></a></p>
-  </footer>
+  <!-- о магазине -->
+  <section class="panel" id="panel-shop" role="tabpanel" aria-labelledby="tab-shop" hidden>
+    <div class="block block--first">
+      <div class="group">
+        <div class="row row--status">
+          <span class="status" id="openStatus"></span>
+          <span class="row__value" id="hoursText"></span>
+        </div>
+        <a class="row row--link" id="addrLink" target="_blank" rel="noopener">
+          <span class="row__label">Адрес</span>
+          <span class="row__value row__value--wrap" id="addrText"></span>
+          <svg class="row__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+        <a class="row row--link" id="phoneLink">
+          <span class="row__label">Телефон</span>
+          <span class="row__value" id="phoneText"></span>
+          <svg class="row__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </a>
+      </div>
+      <div class="socials" id="socials"></div>
+    </div>
+
+    <div class="block">
+      <h2 class="h2">Что мы делаем</h2>
+      <p class="lead">Моно и дуо букеты. Ничего лишнего, только цветы и ваши эмоции.</p>
+      <dl class="services" id="services"></dl>
+    </div>
+
+    <div class="block" id="rate">
+      <h2 class="h2">Как вам у нас?</h2>
+      <p class="lead">Оценка займёт пару секунд и очень нам поможет.</p>
+      <div class="stars" id="stars" role="radiogroup" aria-label="Оценка от 1 до 5"></div>
+      <div class="rate-step" id="rateGood" hidden>
+        <p class="rate-step__title">Спасибо! Нам будет очень приятно, если вы расскажете об этом на картах.</p>
+        <div class="rate-links" id="rateLinks"></div>
+      </div>
+      <div class="rate-step" id="rateBad" hidden>
+        <p class="rate-step__title">Нам жаль, что что-то пошло не так. Расскажите управляющему, он ответит лично.</p>
+        <div class="chips" id="rateReasons"></div>
+        <label class="field">
+          <span class="field__label">Что нам улучшить</span>
+          <textarea id="rateText" rows="3" maxlength="600" placeholder="Напишите как есть, это прочитает управляющий"></textarea>
+        </label>
+        <div class="rate-send">
+          <a class="btn btn--primary" id="sendWa" href="#" target="_blank" rel="noopener">Отправить в WhatsApp</a>
+          <a class="btn btn--soft" id="sendTg" href="#" target="_blank" rel="noopener">Отправить в Telegram</a>
+        </div>
+        <p class="fine" id="rateCopied" hidden>Текст скопирован, его можно вставить в чат.</p>
+        <p class="fine">Хотите оставить отзыв публично? <span id="rateMapLinks"></span></p>
+      </div>
+    </div>
+
+    <footer class="foot">
+      <p id="footDemo">Демо от <a href="https://smartlink.su" target="_blank" rel="noopener">SmartLink</a> для магазина «Цветочник». Это не официальная страница магазина: так она может выглядеть у метки в зале.</p>
+      <p id="footReal" hidden>Страница магазина «Цветочник» для гостей в зале. Сделано в <a id="madeBy" target="_blank" rel="noopener"></a></p>
+    </footer>
+  </section>
 </main>
 
 <div class="bar" id="bar">
@@ -232,31 +221,98 @@
   <button class="btn btn--primary bar__go" type="button" id="btnFlorist" disabled>Показать флористу</button>
 </div>
 
+<!-- нижние шторки -->
+<div class="sheet" id="sheetCard" role="dialog" aria-modal="true" aria-labelledby="sheetCardTitle" hidden>
+  <div class="sheet__panel">
+    <div class="sheet__head">
+      <h2 class="sheet__title" id="sheetCardTitle">Текст для открытки</h2>
+      <button class="sheet__close" type="button" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="sheet__body">
+      <div class="chips" id="occasionChips" role="radiogroup" aria-label="Повод"></div>
+      <div class="wishes" id="wishList" role="radiogroup" aria-label="Готовые пожелания"></div>
+      <label class="field">
+        <span class="field__label">Свой текст</span>
+        <textarea id="cardInput" rows="3" maxlength="180" placeholder="Напишите пару слов, флорист перепишет их на открытку"></textarea>
+      </label>
+      <div class="sheet__actions">
+        <button class="btn btn--primary" type="button" data-close>Готово</button>
+        <button class="btn btn--ghost" type="button" id="cardClear" hidden>Без открытки</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetBudget" role="dialog" aria-modal="true" aria-labelledby="sheetBudgetTitle" hidden>
+  <div class="sheet__panel">
+    <div class="sheet__head">
+      <h2 class="sheet__title" id="sheetBudgetTitle">Букет под бюджет</h2>
+      <button class="sheet__close" type="button" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="sheet__body">
+      <p class="lead">Сколько вы хотите потратить на цветы? Покажем варианты и их размер.</p>
+      <div class="budget-form">
+        <div class="chips" id="budgetChips" role="radiogroup" aria-label="Бюджет"></div>
+        <label class="money">
+          <span class="visually-hidden">Своя сумма в рублях</span>
+          <input id="budgetInput" inputmode="numeric" pattern="[0-9 ]*" placeholder="Своя сумма" autocomplete="off">
+          <span class="money__cur" aria-hidden="true">₽</span>
+        </label>
+      </div>
+      <div class="variants" id="budgetList" role="list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet sheet--tall" id="sheetItem" role="dialog" aria-modal="true" aria-labelledby="itemTitle" hidden>
+  <div class="sheet__panel">
+    <button class="sheet__close sheet__close--float" type="button" data-close aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="sheet__body sheet__body--flush">
+      <div class="gallery" id="itemGallery"></div>
+      <div class="item">
+        <span class="badge" id="itemBadge" hidden></span>
+        <h2 class="item__title" id="itemTitle"></h2>
+        <p class="item__text" id="itemText"></p>
+        <div class="sizes" id="itemSizes" role="radiogroup" aria-label="Размер"></div>
+        <p class="item__price" id="itemPrice"></p>
+        <div class="sheet__actions" id="itemActions"></div>
+        <p class="fine" id="itemSource"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- экран для флориста -->
 <div class="florist" id="florist" role="dialog" aria-modal="true" aria-labelledby="floristTitle" hidden>
   <div class="florist__top">
-    <button class="btn btn--ghost btn--small" type="button" id="floristBack">Изменить букет</button>
-    <span class="florist__brand">цветочник</span>
+    <button class="btn btn--ghost btn--small" type="button" id="floristBack">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Назад
+    </button>
+    <span class="florist__brand">цветочник<small class="florist__demo" id="floristDemo">демо</small></span>
   </div>
   <div class="florist__body">
     <h2 class="florist__title" id="floristTitle">Соберите, пожалуйста, такой букет</h2>
-    <div class="florist__stage"><canvas id="floristCanvas" role="img" aria-label="Собранный букет"></canvas></div>
+    <div class="florist__stage" id="floristStage"><canvas id="floristCanvas" role="img" aria-label="Собранный букет"></canvas></div>
+    <img class="florist__photo" id="floristPhoto" alt="" hidden>
     <table class="spec" id="spec"></table>
     <div class="florist__card" id="floristCard" hidden></div>
     <div class="florist__total" id="floristTotal"></div>
     <p class="florist__note" id="floristNote"></p>
-    <div class="florist__actions">
+    <div class="florist__actions" id="floristActions">
       <button class="btn btn--primary" type="button" id="btnShare">Отправить картинку</button>
-      <button class="btn btn--soft" type="button" id="btnBack2">Изменить букет</button>
     </div>
-    <div class="florist__care" id="floristCare"></div>
+    <details class="florist__care" id="floristCare">
+      <summary>Как ухаживать дома</summary>
+      <div class="care" id="careBox"></div>
+    </details>
   </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="config.js"></script>
-<script src="assets/flowers.js"></script>
-<script src="assets/bouquet.js"></script>
+<script src="catalog.js"></script>
+<script src="assets/photobouquet.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
