@@ -1,7 +1,7 @@
 /* ТУ6: смена вещей на главной, просмотр фото, карта, подгрузка соседних страниц, цели Метрики */
 (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); }, all = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, first = Promise.resolve();
 
   // подложка у вкладок появляется, когда верх страницы уехал
   var top = $('.top'); if (top && window.IntersectionObserver) new IntersectionObserver(function (e) { document.documentElement.classList.toggle('stuck', !e[0].isIntersecting); }, { rootMargin: '-66px 0px 0px 0px' }).observe(top);
@@ -21,18 +21,19 @@
       done = function () { clearTimeout(late); done = null; document.body.className = document.body.className.replace(/\bt-\w+/, 't-' + m.dataset.tone); wash.className = 'wash'; };
       if (calm) return done(); wash.style.background = c; wash.offsetWidth; wash.className = 'wash on'; late = setTimeout(done, 380);
     };
-    var show = function (n, first) {
-      var my = ++turn; return ready(it[n]).then(function () {
-        if (my !== turn) return; var old = it[i]; i = n;
-        if (!first) { it.forEach(function (m) { m.classList.remove('bye'); if (m !== old) m.classList.remove('on', 'go'); }); if (old !== it[n]) { old.classList.remove('on', 'go'); if (!calm) old.classList.add('bye'); } paint(n); }
-        setTimeout(function () { old.classList.remove('bye'); if (my !== turn) return; it[n].classList.add('on'); if (!calm) it[n].classList.add('go'); }, first || calm ? 0 : 190);
-        setTimeout(function () { ready(it[(n + 1) % it.length]); }, 1200);
-      });
+    var leave = function (n) { // прежняя вещь уходит, цвет и подпись меняются
+      var old = it[i], was = old.classList.contains('on'); i = n; it.forEach(function (m) { m.classList.remove('bye', 'on', 'go'); }); if (was && !calm) { old.classList.add('bye'); setTimeout(function () { old.classList.remove('bye'); }, 200); } paint(n);
     };
-    var next = function () { return show((i + 1) % it.length); }, wait = function (ms) { clearInterval(timer); if (!calm) timer = setInterval(function () { var b = box.getBoundingClientRect(); if (!document.hidden && b.bottom > 40 && b.top < innerHeight) next(); }, ms); };
-    dot.forEach(function (d, k) { d.addEventListener('click', function () { if (k !== i) show(k); wait(9000); }); });
-    box.addEventListener('click', function () { next(); wait(9000); });
-    var go1 = function () { if (!calm) { it[0].classList.remove('on'); setTimeout(function () { show(0, true); }, document.documentElement.classList.contains('intro') ? 700 : 40); } wait(5600); };
+    var enter = function (n) { it[n].classList.add('on'); if (!calm) it[n].classList.add('go'); };
+    var show = function (n, now) { // now: человек нажал, отвечаем сразу, даже если картинка ещё едет. Сама по себе вещь меняется, только когда следующая готова
+      var my = ++turn, t = Date.now(), come = function () { setTimeout(function () { if (my === turn) enter(n); }, calm ? 0 : Math.max(0, 190 - (Date.now() - t))); }; if (now) leave(n);
+      ready(it[n]).then(function () { if (my !== turn) return; if (!now) { t = Date.now(); leave(n); } come(); });
+    };
+    var next = function (now) { show((i + 1) % it.length, now); }, wait = function (ms) { clearInterval(timer); if (!calm) timer = setInterval(function () { var b = box.getBoundingClientRect(); if (!document.hidden && b.bottom > 40 && b.top < innerHeight) next(); }, ms); };
+    dot.forEach(function (d, k) { d.addEventListener('click', function () { if (k !== i) show(k, true); wait(9000); }); });
+    box.addEventListener('click', function () { next(true); wait(9000); });
+    var go1 = function () { if (!calm) { it[0].classList.remove('on'); var my = turn; setTimeout(function () { ready(it[0]).then(function () { if (my === turn) enter(0); }); }, document.documentElement.classList.contains('intro') ? 700 : 40); } wait(5600); };
+    first = new Promise(function (ok) { var all1 = function () { var k = 0; (function more() { if (++k < it.length) ready(it[k]).then(more); else ok(); })(); }; if (document.readyState === 'complete') all1(); else addEventListener('load', all1); }); // остальные вещи подгружаем сразу после открытия страницы
     if (document.prerendering) document.addEventListener('prerenderingchange', go1, { once: true }); else go1();
   }
 
@@ -62,6 +63,6 @@
     if (!rules) all('.nav a:not([aria-current])').forEach(function (l) { list.push(l.href); });
     (function next() { var u = list.shift(); if (u) fetch(u, { priority: 'low' }).then(function (r) { return r.arrayBuffer(); }).catch(function () {}).then(function () { setTimeout(next, 60); }); })();
   };
-  var calmly = function () { setTimeout(function () { (window.requestIdleCallback || setTimeout)(warm); }, 1500); };
+  var calmly = function () { setTimeout(function () { first.then(function () { (window.requestIdleCallback || setTimeout)(warm); }); }, 1200); };
   if (document.prerendering) document.addEventListener('prerenderingchange', calmly, { once: true }); else if (document.readyState === 'complete') calmly(); else addEventListener('load', calmly);
 })();

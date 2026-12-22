@@ -132,7 +132,7 @@ main{overflow-x:clip}
 .here__d{position:absolute;right:22px;top:0;width:auto;height:clamp(48px,12vw,78px)}
 .map{--bx:calc(50% - 16px);--by:42%;position:relative;height:clamp(292px,85vw,430px);border-radius:var(--r);overflow:hidden;background:#FFF4BE;box-shadow:0 0 0 4px var(--ink)}
 .map__b{display:block;width:100%;height:100%;padding:0;border:0;background:none;text-align:left}
-.map__b>img{position:absolute;left:calc(var(--bx) - 451px);top:calc(var(--by) - 365px);width:960px;height:720px;max-width:none}
+.map__b>svg{stroke:none;position:absolute;left:calc(var(--bx) - 451px);top:calc(var(--by) - 365px);width:960px;height:720px;max-width:none}
 .map__pin{position:absolute;left:var(--bx);bottom:calc(100% - var(--by) + 13px);transform:translateX(-50%);display:grid;gap:5px;padding:11px 16px 11px;border-radius:18px;background:var(--ink);color:#fff;white-space:nowrap}
 .map__pin::after{content:"";position:absolute;left:50%;top:calc(100% - 7px);width:16px;height:16px;margin-left:-8px;border-radius:0 0 4px 0;background:var(--ink);transform:rotate(45deg)}
 .map__pin .word{height:17px}.map__pin i{font-style:normal;font-size:13.5px;line-height:1.2}
@@ -159,7 +159,7 @@ main{overflow-x:clip}
 
 /* первый заход: слово печатается слоями */
 .intro__s{display:none}
-.intro .intro__s{display:grid;place-items:center;position:fixed;inset:0;z-index:99;background:var(--page);animation:out .22s .74s both}
+.intro .intro__s{pointer-events:none;display:grid;place-items:center;position:fixed;inset:0;z-index:99;background:var(--page);animation:out .22s .74s both}
 .intro__w{width:min(52vw,270px)}
 .intro .intro__w path{transform-box:fill-box;transform-origin:0 50%;animation:lay .16s calc(var(--i)*.054s) both}
 @keyframes lay{from{transform:scaleX(0);opacity:0}}
