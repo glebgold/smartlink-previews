@@ -1,92 +1,56 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Карточка для отзывов — ТУ6</title><link rel="stylesheet" href="assets/css/site.css?v=16"><style>@page { size: A4; margin: 0; }
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Карточка для отзывов, ТУ6</title><link rel="stylesheet" href="assets/css/site.css?v=5b71b0b3"><style>@page { size: A4; margin: 0; }
 html, body { margin: 0; background: #fff; }
-body.a4 { }
-.sheet { display: grid; grid-template-columns: 105mm 105mm; grid-auto-rows: 148mm; width: 210mm; }
-.rc { box-sizing: border-box; width: 105mm; height: 148mm; padding: 9mm 8mm 7mm; display: flex; flex-direction: column; color: #1A1C1E; font-family: Onest, sans-serif; position: relative; overflow: hidden; }
-.a4 .rc { outline: 0.2mm dashed #c8ccc9; outline-offset: -0.1mm; }
-.rc__logo { display: flex; align-items: center; gap: 2.5mm; }
-.rc__mark { width: 10mm; height: 10mm; display: block; }
-.rc__mark svg { width: 100%; height: 100%; }
-.rc h1 { font-size: 6.2mm; line-height: 1.08; letter-spacing: -0.03em; margin: 7mm 0 3mm; font-weight: 680; }
-.rc p { font-size: 3.3mm; line-height: 1.45; margin: 0; color: #3d444a; }
-.rc__qrs { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; margin: 7mm 0 2mm; }
+.a4__grid { display: grid; grid-template-columns: 105mm 105mm; grid-auto-rows: 148mm; width: 210mm; }
+.rc { box-sizing: border-box; width: 105mm; height: 148mm; padding: 10mm 9mm 8mm; display: flex; flex-direction: column; color: #1C1A3A; font-family: Geologica, sans-serif; overflow: hidden; }
+.a4 .rc { outline: 0.2mm dashed #c8d0d6; outline-offset: -0.1mm; }
+.rc__logo .word { height: 9mm; width: auto; display: block; color: #1C1A3A; }
+.rc h1 { font-size: 7.4mm; line-height: 1.1; letter-spacing: -0.02em; margin: 8mm 0 3mm; font-weight: 400; }
+.rc p { font-size: 3.4mm; line-height: 1.5; margin: 0; color: #45426A; }
+.rc__qrs { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; margin: 8mm 0 3mm; }
 .rc__qrs figure { margin: 0; text-align: center; }
-.rc__qrs img { width: 100%; aspect-ratio: 1; display: block; border: 0.3mm solid #1A1C1E; border-radius: 2mm; padding: 2.4mm; box-sizing: border-box; }
-.rc__qrs figcaption { font-size: 3.4mm; font-weight: 620; margin-top: 2mm; }
-.rc__how { text-align: center; font-size: 2.8mm !important; color: #6a7178 !important; }
-.rc__foot { margin-top: auto; padding-top: 3mm; border-top: 0.6mm solid #FF7400; display: flex; flex-wrap: wrap; gap: 1mm 4mm; font-size: 3mm; color: #3d444a; }
-.rc__foot b { color: #1A1C1E; font-weight: 650; width: 100%; font-size: 3.6mm; }
-@media print { .a4 { } }
-</style><style>@page { size: A4; margin: 0; }</style></head><body class="a4"><div class="sheet"><div class="rc">
- <div class="rc__logo"><span class="rc__mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<circle cx="32" cy="8.6" r="4.1"/>
-<path d="M29.6 12.2 12.6 50.8M34.4 12.2 51.4 50.8"/>
-<path d="M24.6 28.8Q32 23.4 39.4 28.8"/>
-<path d="M6.5 35.5 32 59.2 57.5 35.5"/>
-<path d="M13.2 34.6 32 52 50.8 34.6"/>
-<path d="M6.5 35.5 13.2 34.6M57.5 35.5 50.8 34.6"/>
-<path stroke-width="1.6" d="M12.6 41.1l2.6-2.4M17.4 45.6l2.6-2.4M22.2 50.1l2.6-2.4M51.4 41.1l-2.6-2.4M46.6 45.6l-2.6-2.4M41.8 50.1l-2.6-2.4"/>
-</svg></span><img src="assets/img/wordmark.svg" alt="ту6.рф" height="20"></div>
+.rc__qrs img { width: 100%; aspect-ratio: 1; display: block; }
+.rc__qrs figcaption { font-size: 3.5mm; font-weight: 500; margin-top: 3mm; }
+.rc__how { text-align: center; font-size: 3mm !important; }
+.rc__foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: 1mm 4mm; font-size: 3.1mm; color: #45426A; }
+.rc__foot b { color: #1C1A3A; font-weight: 500; width: 100%; font-size: 3.9mm; }
+</style></head><body class="a4"><div class="a4__grid"><div class="rc">
+ <div class="rc__logo"><svg class="word" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 271.7 100" fill="none" stroke="currentColor" style="stroke-width:10.38" stroke-linecap="round" aria-hidden="true"><path style="--i:0" d="M32.2 93.8h11.9"/><path style="--i:1" d="M32.2 81.2h11.9"/><path style="--i:2" d="M32.2 68.8h11.9"/><path style="--i:3" d="M32.2 56.2h11.9"/><path style="--i:4" d="M32.2 43.8h11.9"/><path style="--i:5" d="M32.2 31.2h11.9"/><path style="--i:6" d="M5.2 18.8h65.8"/><path style="--i:7" d="M5.2 6.2h65.8"/><path style="--i:0" d="M102.9 93.8h15.8"/><path style="--i:1" d="M100.3 81.2h32.1"/><path style="--i:2" d="M124.3 68.8h16.8"/><path style="--i:3" d="M125.1 56.2h22.7"/><path style="--i:4" d="M118.3 43.8h35.7"/><path style="--i:5" d="M111.6 31.2h15.4"/><path style="--i:5" d="M145.8 31.2h14.5"/><path style="--i:6" d="M104.9 18.8h15.9"/><path style="--i:6" d="M151.8 18.8h14.8"/><path style="--i:7" d="M98.2 6.2h16.3"/><path style="--i:7" d="M157.8 6.2h15.1"/><path style="--i:0" d="M212.8 93.8h41.1"/><path style="--i:1" d="M202.9 81.2h14.4"/><path style="--i:1" d="M249.2 81.2h14.4"/><path style="--i:2" d="M199.3 68.8h11.2"/><path style="--i:2" d="M256.2 68.8h10.3"/><path style="--i:3" d="M198.9 56.2h17.1"/><path style="--i:3" d="M250.6 56.2h14.2"/><path style="--i:4" d="M201.4 43.8h54.9"/><path style="--i:5" d="M207.2 31.2h14.3"/><path style="--i:6" d="M217.4 18.8h23.2"/><path style="--i:7" d="M235.6 6.2h20.5"/></svg></div>
  <h1>Спасибо, что выбрали нас!</h1>
- <p>Если всё получилось, оцените нас на картах. Это займёт минуту и очень поможет молодой мастерской.</p>
+ <p>Если всё получилось, оцените нас на картах. Это займёт минуту и очень поможет мастерской.</p>
  <div class="rc__qrs">
   <figure><img src="assets/img/qr-yandex.svg" alt=""><figcaption>Яндекс Карты</figcaption></figure>
   <figure><img src="assets/img/qr-2gis.svg" alt=""><figcaption>2ГИС</figcaption></figure>
  </div>
  <p class="rc__how">Наведите камеру телефона на код</p>
- <div class="rc__foot"><b>+7 996 029-03-14</b><span>Telegram @tu6x1</span><span>ту6.рф</span></div>
+ <div class="rc__foot"><b>+7 996 029-03-14</b><span>Telegram @tu6x1</span><span>ту6.рф</span></div>
 </div><div class="rc">
- <div class="rc__logo"><span class="rc__mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<circle cx="32" cy="8.6" r="4.1"/>
-<path d="M29.6 12.2 12.6 50.8M34.4 12.2 51.4 50.8"/>
-<path d="M24.6 28.8Q32 23.4 39.4 28.8"/>
-<path d="M6.5 35.5 32 59.2 57.5 35.5"/>
-<path d="M13.2 34.6 32 52 50.8 34.6"/>
-<path d="M6.5 35.5 13.2 34.6M57.5 35.5 50.8 34.6"/>
-<path stroke-width="1.6" d="M12.6 41.1l2.6-2.4M17.4 45.6l2.6-2.4M22.2 50.1l2.6-2.4M51.4 41.1l-2.6-2.4M46.6 45.6l-2.6-2.4M41.8 50.1l-2.6-2.4"/>
-</svg></span><img src="assets/img/wordmark.svg" alt="ту6.рф" height="20"></div>
+ <div class="rc__logo"><svg class="word" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 271.7 100" fill="none" stroke="currentColor" style="stroke-width:10.38" stroke-linecap="round" aria-hidden="true"><path style="--i:0" d="M32.2 93.8h11.9"/><path style="--i:1" d="M32.2 81.2h11.9"/><path style="--i:2" d="M32.2 68.8h11.9"/><path style="--i:3" d="M32.2 56.2h11.9"/><path style="--i:4" d="M32.2 43.8h11.9"/><path style="--i:5" d="M32.2 31.2h11.9"/><path style="--i:6" d="M5.2 18.8h65.8"/><path style="--i:7" d="M5.2 6.2h65.8"/><path style="--i:0" d="M102.9 93.8h15.8"/><path style="--i:1" d="M100.3 81.2h32.1"/><path style="--i:2" d="M124.3 68.8h16.8"/><path style="--i:3" d="M125.1 56.2h22.7"/><path style="--i:4" d="M118.3 43.8h35.7"/><path style="--i:5" d="M111.6 31.2h15.4"/><path style="--i:5" d="M145.8 31.2h14.5"/><path style="--i:6" d="M104.9 18.8h15.9"/><path style="--i:6" d="M151.8 18.8h14.8"/><path style="--i:7" d="M98.2 6.2h16.3"/><path style="--i:7" d="M157.8 6.2h15.1"/><path style="--i:0" d="M212.8 93.8h41.1"/><path style="--i:1" d="M202.9 81.2h14.4"/><path style="--i:1" d="M249.2 81.2h14.4"/><path style="--i:2" d="M199.3 68.8h11.2"/><path style="--i:2" d="M256.2 68.8h10.3"/><path style="--i:3" d="M198.9 56.2h17.1"/><path style="--i:3" d="M250.6 56.2h14.2"/><path style="--i:4" d="M201.4 43.8h54.9"/><path style="--i:5" d="M207.2 31.2h14.3"/><path style="--i:6" d="M217.4 18.8h23.2"/><path style="--i:7" d="M235.6 6.2h20.5"/></svg></div>
  <h1>Спасибо, что выбрали нас!</h1>
- <p>Если всё получилось, оцените нас на картах. Это займёт минуту и очень поможет молодой мастерской.</p>
+ <p>Если всё получилось, оцените нас на картах. Это займёт минуту и очень поможет мастерской.</p>
  <div class="rc__qrs">
   <figure><img src="assets/img/qr-yandex.svg" alt=""><figcaption>Яндекс Карты</figcaption></figure>
   <figure><img src="assets/img/qr-2gis.svg" alt=""><figcaption>2ГИС</figcaption></figure>
  </div>
  <p class="rc__how">Наведите камеру телефона на код</p>
- <div class="rc__foot"><b>+7 996 029-03-14</b><span>Telegram @tu6x1</span><span>ту6.рф</span></div>
+ <div class="rc__foot"><b>+7 996 029-03-14</b><span>Telegram @tu6x1</span><span>ту6.рф</span></div>
 </div><div class="rc">
- <div class="rc__logo"><span class="rc__mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<circle cx="32" cy="8.6" r="4.1"/>
-<path d="M29.6 12.2 12.6 50.8M34.4 12.2 51.4 50.8"/>
-<path d="M24.6 28.8Q32 23.4 39.4 28.8"/>
-<path d="M6.5 35.5 32 59.2 57.5 35.5"/>
-<path d="M13.2 34.6 32 52 50.8 34.6"/>
-<path d="M6.5 35.5 13.2 34.6M57.5 35.5 50.8 34.6"/>
-<path stroke-width="1.6" d="M12.6 41.1l2.6-2.4M17.4 45.6l2.6-2.4M22.2 50.1l2.6-2.4M51.4 41.1l-2.6-2.4M46.6 45.6l-2.6-2.4M41.8 50.1l-2.6-2.4"/>
-</svg></span><img src="assets/img/wordmark.svg" alt="ту6.рф" height="20"></div>
+ <div class="rc__logo"><svg class="word" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 271.7 100" fill="none" stroke="currentColor" style="stroke-width:10.38" stroke-linecap="round" aria-hidden="true"><path style="--i:0" d="M32.2 93.8h11.9"/><path style="--i:1" d="M32.2 81.2h11.9"/><path style="--i:2" d="M32.2 68.8h11.9"/><path style="--i:3" d="M32.2 56.2h11.9"/><path style="--i:4" d="M32.2 43.8h11.9"/><path style="--i:5" d="M32.2 31.2h11.9"/><path style="--i:6" d="M5.2 18.8h65.8"/><path style="--i:7" d="M5.2 6.2h65.8"/><path style="--i:0" d="M102.9 93.8h15.8"/><path style="--i:1" d="M100.3 81.2h32.1"/><path style="--i:2" d="M124.3 68.8h16.8"/><path style="--i:3" d="M125.1 56.2h22.7"/><path style="--i:4" d="M118.3 43.8h35.7"/><path style="--i:5" d="M111.6 31.2h15.4"/><path style="--i:5" d="M145.8 31.2h14.5"/><path style="--i:6" d="M104.9 18.8h15.9"/><path style="--i:6" d="M151.8 18.8h14.8"/><path style="--i:7" d="M98.2 6.2h16.3"/><path style="--i:7" d="M157.8 6.2h15.1"/><path style="--i:0" d="M212.8 93.8h41.1"/><path style="--i:1" d="M202.9 81.2h14.4"/><path style="--i:1" d="M249.2 81.2h14.4"/><path style="--i:2" d="M199.3 68.8h11.2"/><path style="--i:2" d="M256.2 68.8h10.3"/><path style="--i:3" d="M198.9 56.2h17.1"/><path style="--i:3" d="M250.6 56.2h14.2"/><path style="--i:4" d="M201.4 43.8h54.9"/><path style="--i:5" d="M207.2 31.2h14.3"/><path style="--i:6" d="M217.4 18.8h23.2"/><path style="--i:7" d="M235.6 6.2h20.5"/></svg></div>
  <h1>Спасибо, что выбрали нас!</h1>
- <p>Если всё получилось, оцените нас на картах. Это займёт минуту и очень поможет молодой мастерской.</p>
+ <p>Если всё получилось, оцените нас на картах. Это займёт минуту и очень поможет мастерской.</p>
  <div class="rc__qrs">
   <figure><img src="assets/img/qr-yandex.svg" alt=""><figcaption>Яндекс Карты</figcaption></figure>
   <figure><img src="assets/img/qr-2gis.svg" alt=""><figcaption>2ГИС</figcaption></figure>
  </div>
  <p class="rc__how">Наведите камеру телефона на код</p>
- <div class="rc__foot"><b>+7 996 029-03-14</b><span>Telegram @tu6x1</span><span>ту6.рф</span></div>
+ <div class="rc__foot"><b>+7 996 029-03-14</b><span>Telegram @tu6x1</span><span>ту6.рф</span></div>
 </div><div class="rc">
- <div class="rc__logo"><span class="rc__mark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<circle cx="32" cy="8.6" r="4.1"/>
-<path d="M29.6 12.2 12.6 50.8M34.4 12.2 51.4 50.8"/>
-<path d="M24.6 28.8Q32 23.4 39.4 28.8"/>
-<path d="M6.5 35.5 32 59.2 57.5 35.5"/>
-<path d="M13.2 34.6 32 52 50.8 34.6"/>
-<path d="M6.5 35.5 13.2 34.6M57.5 35.5 50.8 34.6"/>
-<path stroke-width="1.6" d="M12.6 41.1l2.6-2.4M17.4 45.6l2.6-2.4M22.2 50.1l2.6-2.4M51.4 41.1l-2.6-2.4M46.6 45.6l-2.6-2.4M41.8 50.1l-2.6-2.4"/>
-</svg></span><img src="assets/img/wordmark.svg" alt="ту6.рф" height="20"></div>
+ <div class="rc__logo"><svg class="word" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 271.7 100" fill="none" stroke="currentColor" style="stroke-width:10.38" stroke-linecap="round" aria-hidden="true"><path style="--i:0" d="M32.2 93.8h11.9"/><path style="--i:1" d="M32.2 81.2h11.9"/><path style="--i:2" d="M32.2 68.8h11.9"/><path style="--i:3" d="M32.2 56.2h11.9"/><path style="--i:4" d="M32.2 43.8h11.9"/><path style="--i:5" d="M32.2 31.2h11.9"/><path style="--i:6" d="M5.2 18.8h65.8"/><path style="--i:7" d="M5.2 6.2h65.8"/><path style="--i:0" d="M102.9 93.8h15.8"/><path style="--i:1" d="M100.3 81.2h32.1"/><path style="--i:2" d="M124.3 68.8h16.8"/><path style="--i:3" d="M125.1 56.2h22.7"/><path style="--i:4" d="M118.3 43.8h35.7"/><path style="--i:5" d="M111.6 31.2h15.4"/><path style="--i:5" d="M145.8 31.2h14.5"/><path style="--i:6" d="M104.9 18.8h15.9"/><path style="--i:6" d="M151.8 18.8h14.8"/><path style="--i:7" d="M98.2 6.2h16.3"/><path style="--i:7" d="M157.8 6.2h15.1"/><path style="--i:0" d="M212.8 93.8h41.1"/><path style="--i:1" d="M202.9 81.2h14.4"/><path style="--i:1" d="M249.2 81.2h14.4"/><path style="--i:2" d="M199.3 68.8h11.2"/><path style="--i:2" d="M256.2 68.8h10.3"/><path style="--i:3" d="M198.9 56.2h17.1"/><path style="--i:3" d="M250.6 56.2h14.2"/><path style="--i:4" d="M201.4 43.8h54.9"/><path style="--i:5" d="M207.2 31.2h14.3"/><path style="--i:6" d="M217.4 18.8h23.2"/><path style="--i:7" d="M235.6 6.2h20.5"/></svg></div>
  <h1>Спасибо, что выбрали нас!</h1>
- <p>Если всё получилось, оцените нас на картах. Это займёт минуту и очень поможет молодой мастерской.</p>
+ <p>Если всё получилось, оцените нас на картах. Это займёт минуту и очень поможет мастерской.</p>
  <div class="rc__qrs">
   <figure><img src="assets/img/qr-yandex.svg" alt=""><figcaption>Яндекс Карты</figcaption></figure>
   <figure><img src="assets/img/qr-2gis.svg" alt=""><figcaption>2ГИС</figcaption></figure>
  </div>
  <p class="rc__how">Наведите камеру телефона на код</p>
- <div class="rc__foot"><b>+7 996 029-03-14</b><span>Telegram @tu6x1</span><span>ту6.рф</span></div>
+ <div class="rc__foot"><b>+7 996 029-03-14</b><span>Telegram @tu6x1</span><span>ту6.рф</span></div>
 </div></div></body></html>
